@@ -1,6 +1,6 @@
 {
-    "name": "shop_calculator",
-    "short_name": "shop_calculator",
+    "name": "Shop Mate",
+    "short_name": "Shop Mate",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

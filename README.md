@@ -1,4 +1,4 @@
-# Shop Calculator
+# Shop Mate
 
 An offline-first Flutter calculator and unit converter built for shopkeepers, retailers, and wholesalers. It combines rapid cashier bill calculation, local SQLite sales tracking, and practical unit/packaging/currency conversions in a dark iPhone-style interface.
 

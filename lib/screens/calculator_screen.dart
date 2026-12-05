@@ -209,7 +209,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   Icon(Icons.calculate_rounded, color: AppColors.brand, size: 36),
                   SizedBox(height: 10),
                   Text(
-                    "Shop Calculator",
+                    "Shop Mate",
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 20,
@@ -332,7 +332,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           // Shop / App Title
           const Expanded(
             child: Text(
-              "Shop Calculator",
+              "Shop Mate",
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,

@@ -20,7 +20,7 @@ void main() {
     await tester.pump();
 
     // Verify key elements exist
-    expect(find.text('Shop Calculator'), findsOneWidget);
+    expect(find.text('Shop Mate'), findsOneWidget);
     expect(find.text('='), findsOneWidget);
 
     // Tap '1', '2', '5', '+', '3', '0', '0'
@@ -258,7 +258,7 @@ void main() {
     expect(calc.recentSaved.length, 1);
 
     // Tapping outside the payment widget cancels/closes it without saving or showing "Bill Saved ✓"
-    await tester.tap(find.text('Shop Calculator'));
+    await tester.tap(find.text('Shop Mate'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('payment_type_selector')), findsNothing);
     expect(find.text('Bill Saved ✓'), findsNothing);

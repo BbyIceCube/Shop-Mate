@@ -23,7 +23,7 @@ class ShopCalculatorApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => UnitConverterProvider()),
       ],
       child: MaterialApp(
-        title: 'Shop Calculator',
+        title: 'Shop Mate',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
