@@ -203,12 +203,20 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 color: AppColors.surface,
                 border: Border(bottom: BorderSide(color: AppColors.border)),
               ),
-              child: const Column(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.calculate_rounded, color: AppColors.brand, size: 36),
-                  SizedBox(height: 10),
-                  Text(
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.asset(
+                      'assets/icon/app_icon.png',
+                      width: 48,
+                      height: 48,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
                     "Shop Mate",
                     style: TextStyle(
                       color: Colors.white,
@@ -216,8 +224,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 2),
-                  Text(
+                  const SizedBox(height: 2),
+                  const Text(
                     "Offline Cashier Utility",
                     style: TextStyle(
                       color: AppColors.textMuted,

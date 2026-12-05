@@ -6,7 +6,6 @@ import '../providers/calculator_provider.dart';
 import '../providers/history_provider.dart';
 import '../utils/constants.dart';
 import '../utils/format_number.dart';
-import '../widgets/payment_type_badge.dart';
 import 'date_sales_screen.dart';
 
 /// History screen displaying sales grouped by date; tapping a date opens its sales list page.
@@ -206,70 +205,77 @@ class _HistoryScreenState extends State<HistoryScreen> {
           borderRadius: BorderRadius.circular(16),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppColors.brand.withAlpha(28),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.brand.withAlpha(65)),
-                      ),
-                      child: const Icon(Icons.calendar_today_rounded, size: 15, color: AppColors.brand),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.brand.withAlpha(28),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.brand.withAlpha(65)),
+                  ),
+                  child: const Icon(Icons.calendar_today_rounded, size: 15, color: AppColors.brand),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
                         title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
                       ),
-                    ),
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                        margin: const EdgeInsets.only(right: 8),
-                        decoration: BoxDecoration(
-                          color: AppColors.saveKey.withAlpha(24),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.saveKey.withAlpha(70)),
-                        ),
-                        child: Text(
-                          "${summary.saleCount} ${summary.saleCount == 1 ? 'sale' : 'sales'} • Total: ${summary.formattedTotal}",
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.saveKey,
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
+                          Text(
+                            "${summary.saleCount} ${summary.saleCount == 1 ? 'sale' : 'sales'}",
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textExpression,
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: AppColors.saveKey.withAlpha(24),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(color: AppColors.saveKey.withAlpha(70)),
+                              ),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  "Total: ${summary.formattedTotal}",
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.saveKey,
+                                    fontFeatures: [FontFeature.tabularFigures()],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      color: AppColors.textExpression,
-                      size: 15,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 10),
-                Container(height: 1, color: AppColors.highlightBorder),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: PaymentType.all.map((type) {
-                    return PaymentTypeBadge(
-                      paymentType: type,
-                      amountText: FormatNumber.fromMinorUnits(summary.minorForType(type)),
-                    );
-                  }).toList(),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  color: AppColors.textExpression,
+                  size: 15,
                 ),
               ],
             ),

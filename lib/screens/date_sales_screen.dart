@@ -210,12 +210,19 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    Text(
-                                      "Total: ${FormatNumber.fromMinorUnits(totalMinor)}",
-                                      style: const TextStyle(
-                                        color: AppColors.saveKey,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerRight,
+                                        child: Text(
+                                          "Total: ${FormatNumber.fromMinorUnits(totalMinor)}",
+                                          style: const TextStyle(
+                                            color: AppColors.saveKey,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -229,21 +236,9 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(color: AppColors.border),
                                   ),
-                                  child: Builder(
-                                    builder: (context) {
-                                      final breakdown = _calculateBreakdownMinor(sales);
-                                      return Wrap(
-                                        spacing: 8,
-                                        runSpacing: 6,
-                                        children: PaymentType.all.map((type) {
-                                          return PaymentTypeBadge(
-                                            paymentType: type,
-                                            amountText: FormatNumber.fromMinorUnits(breakdown[type] ?? 0),
-                                            fontSize: 12,
-                                          );
-                                        }).toList(),
-                                      );
-                                    },
+                                  child: PaymentBreakdownRow(
+                                    totalsMinor: _calculateBreakdownMinor(sales),
+                                    fontSize: 12,
                                   ),
                                 ),
                               ],

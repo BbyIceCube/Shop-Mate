@@ -297,13 +297,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(HistoryScreen), findsOneWidget);
-    expect(find.text('Mobile Pay: 250'), findsOneWidget);
-    expect(find.text('Credit: 100'), findsOneWidget);
-    expect(find.text('Cash: 0'), findsOneWidget);
+    expect(find.text('2 sales'), findsOneWidget);
+    expect(find.text('Total: 350'), findsOneWidget);
 
-    // Open date detail screen, verify badges, and change Credit -> Cash directly from tile badge
-    await tester.tap(find.textContaining('2 sales'));
+    // Open date detail screen, verify badges & breakdown, and change Credit -> Cash directly from tile badge
+    await tester.tap(find.text('2 sales'));
     await tester.pumpAndSettle();
+    expect(find.text('250'), findsOneWidget);
+    expect(find.text('100'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
     expect(find.text('Mobile Pay'), findsOneWidget);
     expect(find.text('Credit'), findsOneWidget);
 
@@ -313,9 +315,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Cash'), findsOneWidget);
-    expect(find.text('Credit: 0'), findsOneWidget);
-    expect(find.text('Cash: 100'), findsOneWidget);
-    expect(find.text('Mobile Pay: 250'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('100'), findsOneWidget);
+    expect(find.text('250'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

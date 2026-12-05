@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 
 void main() {
   test('Sales group accurately by calendar date with correct totals', () {
-    final today = DateTime.now();
+    final today = DateTime(2026, 12, 5, 14, 0);
     final yesterday = today.subtract(const Duration(days: 1));
 
     final history = [
