@@ -5,8 +5,10 @@ import 'package:shop_calculator/database/database_helper.dart';
 import 'package:shop_calculator/main.dart';
 import 'package:shop_calculator/models/history_model.dart';
 import 'package:shop_calculator/providers/calculator_provider.dart';
+import 'package:shop_calculator/providers/theme_provider.dart';
 import 'package:shop_calculator/screens/calculator_screen.dart';
 import 'package:shop_calculator/screens/history_screen.dart';
+import 'package:shop_calculator/utils/constants.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -318,6 +320,79 @@ void main() {
     expect(find.text('0'), findsOneWidget);
     expect(find.text('100'), findsOneWidget);
     expect(find.text('250'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Saved results and Sale History tiles keep total visible when expression is long',
+      (WidgetTester tester) async {
+    await DatabaseHelper.instance.deleteAll();
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
+
+    final screenContext = tester.element(find.byType(CalculatorScreen));
+    final calc = Provider.of<CalculatorProvider>(screenContext, listen: false);
+    calc.allClear();
+    await tester.pump();
+
+    const longExpr = '10000+20000+30000+40000+50000+60000';
+    for (final ch in longExpr.split('')) {
+      if (ch == '+') {
+        calc.appendOperator('+');
+      } else {
+        calc.appendDigit(ch);
+      }
+    }
+    calc.evaluate();
+    await tester.pump();
+    await calc.save();
+    await calc.selectPaymentType(PaymentType.cash);
+    await tester.pumpAndSettle();
+
+    // Recent saved results bar must still show '= 210,000'
+    expect(find.text('= 210,000'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 sale'));
+    await tester.pumpAndSettle();
+
+    // Sale History detail tile must also keep '= 210,000' visible
+    expect(find.text('= 210,000'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Drawer includes Light Theme button above footer and toggles theme mode',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
+
+    expect(AppColors.isLightMode, isFalse);
+
+    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.pumpAndSettle();
+
+    final toggleFinder = find.byKey(const Key('drawer_theme_toggle'));
+    final footerFinder = find.textContaining('Group Info');
+    expect(toggleFinder, findsOneWidget);
+    expect(footerFinder, findsOneWidget);
+    expect(tester.getBottomLeft(toggleFinder).dy, lessThan(tester.getTopLeft(footerFinder).dy));
+
+    await tester.tap(toggleFinder);
+    await tester.pumpAndSettle();
+
+    final screenContext = tester.element(find.byType(CalculatorScreen));
+    final theme = Provider.of<ThemeProvider>(screenContext, listen: false);
+    expect(theme.isLightMode, isTrue);
+    expect(AppColors.isLightMode, isTrue);
+    expect(Theme.of(screenContext).brightness, Brightness.light);
+
+    // Toggle back to dark mode cleanly
+    await tester.tap(toggleFinder);
+    await tester.pumpAndSettle();
+    expect(theme.isLightMode, isFalse);
+    expect(AppColors.isLightMode, isFalse);
+    expect(Theme.of(screenContext).brightness, Brightness.dark);
     expect(tester.takeException(), isNull);
   });
 }

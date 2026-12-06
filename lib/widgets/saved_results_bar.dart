@@ -19,16 +19,16 @@ class SavedResultsBar extends StatelessWidget {
     if (recentSaved.isEmpty) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.end,
-        children: const [
+        children: [
           Text(
-            "Saved Results (SQLite)",
+            "Saved Results",
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,
               color: AppColors.textMuted,
             ),
           ),
-          SizedBox(height: 2),
+          const SizedBox(height: 2),
           Text(
             "No saved bills yet",
             style: TextStyle(fontSize: 11, color: AppColors.textMuted),
@@ -41,8 +41,8 @@ class SavedResultsBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
-          "Saved Results (SQLite)",
+        Text(
+          "Saved Results",
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w700,
@@ -55,7 +55,7 @@ class SavedResultsBar extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.only(top: 3),
             child: Material(
-              color: const Color(0xFF21242E),
+              color: AppColors.savedChipSurface,
               borderRadius: BorderRadius.circular(8),
               child: InkWell(
                 onTap: () => onRestore(item),
@@ -71,15 +71,24 @@ class SavedResultsBar extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          "${item.expression} = ${item.result}",
-                          style: const TextStyle(
+                          "${item.expression} ",
+                          style: TextStyle(
                             fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textExpression,
                           ),
                           overflow: TextOverflow.ellipsis,
                           maxLines: 1,
                         ),
+                      ),
+                      Text(
+                        "= ${item.result}",
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textResult,
+                        ),
+                        maxLines: 1,
                       ),
                       const SizedBox(width: 4),
                       const Icon(

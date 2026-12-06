@@ -150,11 +150,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
               height: hasBoundedHeight ? constraints.maxHeight : null,
               padding: EdgeInsets.all(panelPadding),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF1D202A), Color(0xFF12141A)],
-                ),
+                gradient: AppColors.displayGradient,
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
                   color: calcProvider.hasMemory
@@ -162,11 +158,11 @@ class _DisplayPanelState extends State<DisplayPanel> {
                       : AppColors.highlightBorder,
                   width: 1.2,
                 ),
-                boxShadow: const [
+                boxShadow: [
                   BoxShadow(
-                    color: Colors.black54,
+                    color: AppColors.shadowColor,
                     blurRadius: 14,
-                    offset: Offset(0, 6),
+                    offset: const Offset(0, 6),
                   ),
                 ],
               ),
@@ -201,7 +197,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
             children: [
               Text(
                 formattedDate,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: AppColors.textMuted,
@@ -388,7 +384,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
                               Shadow(
                                 color: isError
                                     ? AppColors.iosRed.withAlpha(80)
-                                    : Colors.white.withAlpha((30 * (1 - t)).round()),
+                                    : AppColors.textResult.withAlpha((30 * (1 - t)).round()),
                                 blurRadius: 12,
                               ),
                             ]
@@ -467,11 +463,11 @@ class _DisplayPanelState extends State<DisplayPanel> {
                           ? AppColors.iosRed
                           : AppColors.saveKey,
                       borderRadius: BorderRadius.circular(20),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
-                          color: Colors.black54,
+                          color: AppColors.shadowColor,
                           blurRadius: 10,
-                          offset: Offset(0, 4),
+                          offset: const Offset(0, 4),
                         ),
                       ],
                     ),
@@ -522,9 +518,9 @@ class _DisplayPanelState extends State<DisplayPanel> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.brand.withAlpha(110)),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: [
+              children: const [
                 Icon(Icons.payments_outlined, color: AppColors.brand, size: 15),
                 SizedBox(width: 5),
                 Text(
@@ -558,7 +554,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
         ),
         child: Row(
           children: [
-            const Text(
+            Text(
               'Paid ',
               style: TextStyle(
                 color: AppColors.textMuted,
@@ -582,13 +578,13 @@ class _DisplayPanelState extends State<DisplayPanel> {
                 textAlign: TextAlign.right,
                 cursorColor: AppColors.brand,
                 maxLines: 1,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textResult,
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: '0',
                   hintStyle: TextStyle(color: AppColors.textMuted),
                   border: InputBorder.none,
@@ -603,7 +599,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
               const SizedBox(width: 4),
               GestureDetector(
                 onTap: () => calcProvider.clearPaidInput(),
-                child: const Icon(Icons.close_rounded, color: AppColors.textMuted, size: 15),
+                child: Icon(Icons.close_rounded, color: AppColors.textMuted, size: 15),
               ),
             ],
           ],
@@ -650,7 +646,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
             borderRadius: BorderRadius.circular(18),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withAlpha(170),
+                color: AppColors.shadowColor,
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),
@@ -669,14 +665,10 @@ class _DisplayPanelState extends State<DisplayPanel> {
                 child: Container(
                   padding: EdgeInsets.all(isCompact ? 7 : 8),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xF0252936), Color(0xF0151821)],
-                    ),
+                    gradient: AppColors.floatingPanelGradient,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: Colors.white.withAlpha(34),
+                      color: AppColors.floatingBorder,
                       width: 1.0,
                     ),
                   ),
@@ -696,7 +688,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
                               color: activeColor,
                             ),
                             const SizedBox(width: 5),
-                            const Expanded(
+                            Expanded(
                               child: Text(
                                 'Select Payment',
                                 overflow: TextOverflow.ellipsis,
@@ -796,7 +788,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
                 label,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: isSelected ? Colors.white : AppColors.textExpression,
+                  color: isSelected ? AppColors.textResult : AppColors.textExpression,
                   fontSize: isCompact ? 12.5 : 13.5,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                 ),

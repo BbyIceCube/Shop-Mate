@@ -88,21 +88,21 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
                       child: TextField(
                         autofocus: false,
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(color: AppColors.textResult),
                         decoration: InputDecoration(
                           hintText: 'Search units...',
-                          hintStyle: const TextStyle(color: AppColors.textMuted),
+                          hintStyle: TextStyle(color: AppColors.textMuted),
                           prefixIcon: const Icon(Icons.search_rounded, color: AppColors.brand),
                           filled: true,
                           fillColor: AppColors.surface,
                           contentPadding: const EdgeInsets.symmetric(vertical: 10),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: AppColors.border),
+                            borderSide: BorderSide(color: AppColors.border),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
-                            borderSide: const BorderSide(color: AppColors.border),
+                            borderSide: BorderSide(color: AppColors.border),
                           ),
                         ),
                         onChanged: (val) => setModalState(() => query = val),
@@ -130,7 +130,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                               child: Text(
                                 unit.symbol,
                                 style: TextStyle(
-                                  color: isSelected ? AppColors.brand : Colors.white,
+                                  color: isSelected ? AppColors.brand : AppColors.textResult,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
                                 ),
@@ -138,15 +138,15 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                             ),
                             title: Text(
                               unit.name,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: AppColors.textResult,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             subtitle: unit.note != null
                                 ? Text(
                                     unit.note!,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textMuted,
                                       fontSize: 12,
                                     ),
@@ -155,7 +155,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                             trailing: isSelected
                                 ? const Icon(Icons.check_circle_rounded, color: AppColors.brand)
                                 : (unit.isCustom
-                                    ? const Icon(Icons.tune_rounded, size: 16, color: AppColors.saveKey)
+                                    ? Icon(Icons.tune_rounded, size: 16, color: AppColors.saveKey)
                                     : null),
                             onTap: () {
                               onSelected(unit.id);
@@ -209,8 +209,8 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
             Expanded(
               child: Text(
                 category.name,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.textResult,
                   fontWeight: FontWeight.bold,
                   fontSize: 18,
                 ),
@@ -220,7 +220,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
           ],
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textResult),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -236,7 +236,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
               category.id != UnitCategoryId.temperature &&
               category.id != UnitCategoryId.fuelEconomy)
             IconButton(
-              icon: const Icon(Icons.tune_rounded, color: Colors.white),
+              icon: Icon(Icons.tune_rounded, color: AppColors.textResult),
               tooltip: 'Custom Units & Packaging',
               onPressed: () {
                 Navigator.push(
@@ -252,7 +252,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
         ],
       ),
       body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
@@ -306,7 +306,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'All Units',
                         style: TextStyle(
                           color: AppColors.textExpression,
@@ -316,7 +316,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                       ),
                       Text(
                         '${allResults.length}',
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                       ),
                     ],
                   ),
@@ -362,7 +362,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                           Expanded(
                             child: Text(
                               row.unit.name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textExpression,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
@@ -377,16 +377,16 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                         children: [
                           Text(
                             row.formattedValue,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppColors.textResult,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              fontFeatures: [FontFeature.tabularFigures()],
+                              fontFeatures: const [FontFeature.tabularFigures()],
                             ),
                           ),
                           const SizedBox(width: 6),
                           IconButton(
-                            icon: const Icon(Icons.copy_rounded, size: 16, color: AppColors.textMuted),
+                            icon: Icon(Icons.copy_rounded, size: 16, color: AppColors.textMuted),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                             visualDensity: VisualDensity.compact,
@@ -453,7 +453,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
             )
           else
             IconButton(
-              icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 20),
+              icon: Icon(Icons.refresh_rounded, color: AppColors.textResult, size: 20),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
               tooltip: 'Refresh exchange rates',
@@ -490,7 +490,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
         gradient: AppColors.cardGradient,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.highlightBorder),
-        boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 10, offset: Offset(0, 4))],
+        boxShadow: [BoxShadow(color: AppColors.shadowColorLight, blurRadius: 10, offset: const Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -498,7 +498,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'From',
                 style: TextStyle(
                   color: AppColors.textExpression,
@@ -530,8 +530,8 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                           child: Text(
                             '${fromUnit.symbol} · ${fromUnit.name}',
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppColors.textResult,
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
                             ),
@@ -556,13 +556,13 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'^-?\d*\.?\d*')),
                   ],
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColors.textResult,
                     fontSize: 32,
                     fontWeight: FontWeight.w800,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: '0',
                     hintStyle: TextStyle(color: AppColors.textMuted),
                     border: InputBorder.none,
@@ -574,7 +574,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
               ),
               if (provider.inputText.isNotEmpty)
                 IconButton(
-                  icon: const Icon(Icons.cancel_rounded, color: AppColors.textMuted, size: 22),
+                  icon: Icon(Icons.cancel_rounded, color: AppColors.textMuted, size: 22),
                   tooltip: 'Clear input',
                   onPressed: () => provider.clearInput(),
                 ),
@@ -599,7 +599,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
         gradient: AppColors.cardGradient,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.brand.withAlpha(80)),
-        boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 10, offset: Offset(0, 4))],
+        boxShadow: [BoxShadow(color: AppColors.shadowColorLight, blurRadius: 10, offset: const Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -607,7 +607,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'To',
                 style: TextStyle(
                   color: AppColors.textExpression,
@@ -639,8 +639,8 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                           child: Text(
                             '${toUnit.symbol} · ${toUnit.name}',
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppColors.textResult,
                               fontWeight: FontWeight.w700,
                               fontSize: 13,
                             ),
@@ -674,23 +674,23 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.bookmark_add_outlined, color: AppColors.saveKey, size: 22),
+                icon: Icon(Icons.bookmark_add_outlined, color: AppColors.saveKey, size: 22),
                 tooltip: 'Save conversion to history',
                 onPressed: () async {
                   await provider.saveCurrentToHistory();
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Saved to conversion history'),
+                      SnackBar(
+                        content: Text('Saved to conversion history', style: TextStyle(color: AppColors.textResult)),
                         backgroundColor: AppColors.card,
-                        duration: Duration(seconds: 1),
+                        duration: const Duration(seconds: 1),
                       ),
                     );
                   }
                 },
               ),
               IconButton(
-                icon: const Icon(Icons.copy_rounded, color: Colors.white, size: 21),
+                icon: Icon(Icons.copy_rounded, color: AppColors.textResult, size: 21),
                 tooltip: 'Copy result',
                 onPressed: () => _copyText(context, resultText, toUnit.symbol),
               ),

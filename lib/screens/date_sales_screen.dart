@@ -58,15 +58,15 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
         backgroundColor: AppColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
-        title: const Text(
+        title: Text(
           "Delete Sale?",
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
         ),
         content: Text(
           'Delete "${item.expression} = ${item.result}" from history?',
-          style: const TextStyle(color: AppColors.textExpression),
+          style: TextStyle(color: AppColors.textExpression),
         ),
         actions: [
           TextButton(
@@ -95,15 +95,15 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
         backgroundColor: AppColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
-        title: const Text(
+        title: Text(
           "Delete Day History?",
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
         ),
         content: Text(
           'Delete all sales for "${widget.title}"?',
-          style: const TextStyle(color: AppColors.textExpression),
+          style: TextStyle(color: AppColors.textExpression),
         ),
         actions: [
           TextButton(
@@ -145,14 +145,14 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
         elevation: 0,
         title: Text(
           widget.title,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppColors.textResult,
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textResult),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -165,11 +165,11 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
         ],
       ),
       body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
         child: historyProvider.isLoading
             ? const Center(child: CircularProgressIndicator(color: AppColors.brand))
             : sales.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
                       "No sales for this date",
                       style: TextStyle(color: AppColors.textMuted, fontSize: 15),
@@ -188,11 +188,11 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
                               gradient: AppColors.cardGradient,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(color: AppColors.highlightBorder),
-                              boxShadow: const [
+                              boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black38,
+                                  color: AppColors.shadowColorLight,
                                   blurRadius: 8,
-                                  offset: Offset(0, 3),
+                                  offset: const Offset(0, 3),
                                 ),
                               ],
                             ),
@@ -204,7 +204,7 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
                                   children: [
                                     Text(
                                       "${sales.length} ${sales.length == 1 ? 'sale' : 'sales'}",
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColors.textExpression,
                                         fontSize: 14,
                                         fontWeight: FontWeight.w600,
@@ -217,7 +217,7 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
                                         alignment: Alignment.centerRight,
                                         child: Text(
                                           "Total: ${FormatNumber.fromMinorUnits(totalMinor)}",
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.saveKey,
                                             fontSize: 16,
                                             fontWeight: FontWeight.bold,

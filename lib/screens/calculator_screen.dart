@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/calculator_provider.dart';
+import '../providers/theme_provider.dart';
 import '../utils/constants.dart';
 import '../widgets/calculator_button.dart';
 import '../widgets/display_panel.dart';
@@ -114,6 +115,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   @override
   Widget build(BuildContext context) {
     final calc = context.read<CalculatorProvider>();
+    context.watch<ThemeProvider>();
 
     return Focus(
       autofocus: true,
@@ -122,7 +124,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       backgroundColor: AppColors.surface,
       drawer: _buildDrawer(context),
       body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
         child: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -191,6 +193,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   }
 
   Widget _buildDrawer(BuildContext context) {
+    final themeProvider = context.watch<ThemeProvider>();
+    final isLight = themeProvider.isLightMode;
+
     return Drawer(
       backgroundColor: AppColors.card,
       child: SafeArea(
@@ -199,7 +204,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.surface,
                 border: Border(bottom: BorderSide(color: AppColors.border)),
               ),
@@ -216,16 +221,16 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     "Shop Mate",
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.textResult,
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 2),
-                  const Text(
+                  Text(
                     "Offline Cashier Utility",
                     style: TextStyle(
                       color: AppColors.textMuted,
@@ -237,17 +242,17 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.calculate_outlined, color: AppColors.brand),
-              title: const Text(
+              title: Text(
                 "Calculator",
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w600),
               ),
               onTap: () => Navigator.pop(context),
             ),
             ListTile(
               leading: const Icon(Icons.swap_horiz_rounded, color: AppColors.brand),
-              title: const Text(
+              title: Text(
                 "Unit converter",
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w600),
               ),
               onTap: () {
                 Navigator.pop(context);
@@ -272,13 +277,32 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               },
             ),
             const Spacer(),
-            const Divider(height: 1, color: AppColors.border),
-            const Padding(
-              padding: EdgeInsets.all(16.0),
+            Divider(height: 1, color: AppColors.border),
+            ListTile(
+              key: const Key('drawer_theme_toggle'),
+              leading: Icon(
+                isLight ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                color: AppColors.brand,
+              ),
+              title: Text(
+                "Light Theme",
+                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w600),
+              ),
+              trailing: Switch(
+                value: isLight,
+                activeThumbColor: AppColors.brand,
+                activeTrackColor: AppColors.brand.withAlpha(110),
+                onChanged: (_) => themeProvider.toggleTheme(),
+              ),
+              onTap: () => themeProvider.toggleTheme(),
+            ),
+            Divider(height: 1, color: AppColors.border),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
               child: Row(
                 children: [
                   Icon(Icons.groups_rounded, color: AppColors.textMuted, size: 18),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       "Group Info\nTap or share your group details to customize",
@@ -305,20 +329,20 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         gradient: AppColors.cardGradient,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.highlightBorder, width: 1.2),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Colors.black54,
+            color: AppColors.shadowColor,
             blurRadius: 10,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Row(
         children: [
-          // Dark Theme Menu Button (opens slide-out Drawer)
+          // Theme-aware Menu Button (opens slide-out Drawer)
           Builder(
             builder: (ctx) => Material(
-              color: const Color(0xFF252834),
+              color: AppColors.headerChipSurface,
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 onTap: () => Scaffold.of(ctx).openDrawer(),
@@ -338,7 +362,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           const SizedBox(width: 14),
 
           // Shop / App Title
-          const Expanded(
+          Expanded(
             child: Text(
               "Shop Mate",
               style: TextStyle(
@@ -352,7 +376,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
           // Quick History Shortcut Button
           Material(
-            color: const Color(0xFF252834),
+            color: AppColors.headerChipSurface,
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               onTap: () => _openHistory(context),
@@ -365,7 +389,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.border),
                   ),
-                  child: const Icon(Icons.history_rounded, color: AppColors.numKeyText, size: 22),
+                  child: Icon(Icons.history_rounded, color: AppColors.numKeyText, size: 22),
                 ),
               ),
             ),
@@ -382,11 +406,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         gradient: AppColors.cardGradient,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.highlightBorder, width: 1.2),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Colors.black54,
+            color: AppColors.shadowColor,
             blurRadius: 14,
-            offset: Offset(0, 6),
+            offset: const Offset(0, 6),
           ),
         ],
       ),

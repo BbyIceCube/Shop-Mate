@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/calculator_provider.dart';
 import 'providers/history_provider.dart';
+import 'providers/theme_provider.dart';
 import 'providers/unit_converter_provider.dart';
 import 'screens/calculator_screen.dart';
 import 'utils/constants.dart';
@@ -14,33 +15,50 @@ void main() {
 class ShopCalculatorApp extends StatelessWidget {
   const ShopCalculatorApp({super.key});
 
+  ThemeData _buildTheme(Brightness brightness) {
+    final isLight = brightness == Brightness.light;
+    AppColors.isLightMode = isLight;
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      scaffoldBackgroundColor: AppColors.surface,
+      colorScheme: (isLight ? const ColorScheme.light() : const ColorScheme.dark()).copyWith(
+        primary: AppColors.brand,
+        surface: AppColors.surface,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.card,
+        titleTextStyle: TextStyle(
+          color: AppColors.textResult,
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
+        contentTextStyle: TextStyle(color: AppColors.textExpression, fontSize: 14),
+      ),
+      fontFamily: 'Roboto',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => CalculatorProvider()),
         ChangeNotifierProvider(create: (_) => HistoryProvider()),
         ChangeNotifierProvider(create: (_) => UnitConverterProvider()),
       ],
-      child: MaterialApp(
-        title: 'Shop Mate',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          brightness: Brightness.dark,
-          scaffoldBackgroundColor: AppColors.surface,
-          colorScheme: const ColorScheme.dark(
-            primary: AppColors.brand,
-            surface: AppColors.surface,
-          ),
-          dialogTheme: const DialogThemeData(
-            backgroundColor: AppColors.card,
-            titleTextStyle: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-            contentTextStyle: TextStyle(color: AppColors.textExpression, fontSize: 14),
-          ),
-          fontFamily: 'Roboto',
-        ),
-        home: const CalculatorScreen(),
+      child: Consumer<ThemeProvider>(
+        builder: (context, themeProvider, _) {
+          AppColors.isLightMode = themeProvider.isLightMode;
+          final brightness = themeProvider.isLightMode ? Brightness.light : Brightness.dark;
+          return MaterialApp(
+            title: 'Shop Mate',
+            debugShowCheckedModeBanner: false,
+            theme: _buildTheme(brightness),
+            home: const CalculatorScreen(),
+          );
+        },
       ),
     );
   }

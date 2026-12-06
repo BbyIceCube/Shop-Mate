@@ -98,12 +98,12 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.card,
         elevation: 0,
-        title: const Text(
+        title: Text(
           'Unit Converter',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20),
+          style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold, fontSize: 20),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textResult),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -118,7 +118,7 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.tune_rounded, color: Colors.white),
+            icon: Icon(Icons.tune_rounded, color: AppColors.textResult),
             tooltip: 'Custom Units & Packaging',
             onPressed: () {
               Navigator.push(
@@ -130,7 +130,7 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
         ],
       ),
       body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 780),
@@ -139,14 +139,14 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
               children: [
                 // Search Bar (finds categories & units)
                 TextField(
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: AppColors.textResult),
                   decoration: InputDecoration(
                     hintText: 'Search units (kg, USD, box...)',
-                    hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                    hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 13),
                     prefixIcon: const Icon(Icons.search_rounded, color: AppColors.brand),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
+                            icon: Icon(Icons.close_rounded, color: AppColors.textMuted),
                             onPressed: () => setState(() => _searchQuery = ''),
                           )
                         : null,
@@ -155,11 +155,11 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                     contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: AppColors.border),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: AppColors.border),
+                      borderSide: BorderSide(color: AppColors.border),
                     ),
                   ),
                   onChanged: (val) => setState(() => _searchQuery = val),
@@ -168,7 +168,7 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                 if (query.isEmpty) ...[
                   const SizedBox(height: 16),
                   // Quick Conversions Strip
-                  const Text(
+                  Text(
                     'Quick Pairs',
                     style: TextStyle(
                       color: AppColors.textExpression,
@@ -190,8 +190,8 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                           side: BorderSide(color: AppColors.brand.withAlpha(90)),
                           label: Text(
                             pair.label,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppColors.textResult,
                               fontWeight: FontWeight.w700,
                               fontSize: 12,
                             ),
@@ -213,7 +213,7 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Favorites',
                           style: TextStyle(
                             color: AppColors.textExpression,
@@ -277,7 +277,7 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                 ],
 
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   'Categories',
                   style: TextStyle(
                     color: AppColors.textExpression,
@@ -321,11 +321,11 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                                 child: const Icon(Icons.apps_rounded, color: AppColors.brand, size: 18),
                               ),
                               const SizedBox(width: 12),
-                              const Expanded(
+                              Expanded(
                                 child: Text(
                                   'Other',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: AppColors.textResult,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 15,
                                   ),
@@ -333,7 +333,7 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                               ),
                               Text(
                                 '${otherCategories.length} more',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textMuted,
                                   fontSize: 12,
                                 ),
@@ -342,7 +342,7 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                               AnimatedRotation(
                                 turns: _showOther ? 0.5 : 0.0,
                                 duration: const Duration(milliseconds: 200),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.keyboard_arrow_down_rounded,
                                   color: AppColors.textExpression,
                                 ),
@@ -399,11 +399,11 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                       ? AppColors.brand.withAlpha(70)
                       : AppColors.highlightBorder,
                 ),
-                boxShadow: const [
+                boxShadow: [
                   BoxShadow(
-                    color: Colors.black38,
+                    color: AppColors.shadowColorLight,
                     blurRadius: 8,
-                    offset: Offset(0, 3),
+                    offset: const Offset(0, 3),
                   ),
                 ],
               ),
@@ -437,8 +437,8 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                           children: [
                             Text(
                               cat.name,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: AppColors.textResult,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15,
                               ),
@@ -448,7 +448,7 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                             const SizedBox(height: 3),
                             Text(
                               cat.subtitle,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textExpression,
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w500,

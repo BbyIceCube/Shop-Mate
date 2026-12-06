@@ -24,26 +24,26 @@ class CustomUnitsScreen extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: AppColors.card,
           elevation: 0,
-          title: const Text(
+          title: Text(
             'Custom Units & Packaging',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+            style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold, fontSize: 18),
           ),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+            icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textResult),
             onPressed: () => Navigator.pop(context),
           ),
-          bottom: const TabBar(
+          bottom: TabBar(
             indicatorColor: AppColors.brand,
             labelColor: AppColors.brand,
             unselectedLabelColor: AppColors.textExpression,
-            tabs: [
+            tabs: const [
               Tab(icon: Icon(Icons.inventory_2_rounded, size: 18), text: 'Packaging'),
               Tab(icon: Icon(Icons.tune_rounded, size: 18), text: 'Custom Units'),
             ],
           ),
         ),
         body: Container(
-          decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+          decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
           child: TabBarView(
             children: [
               _buildPackagingTab(context, provider),
@@ -83,9 +83,9 @@ class CustomUnitsScreen extends StatelessWidget {
             ),
             Expanded(
               child: provider.customPackaging.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Padding(
-                        padding: EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(24),
                         child: Text(
                           'Default rules active:\n1 pair = 2 pcs • 1 dozen = 12 pcs\n1 score = 20 pcs • 1 gross = 144 pcs\n1 box = 12 pcs • 1 carton = 12 boxes\n\nTap above to customize box, carton, pack, or bundle!',
                           textAlign: TextAlign.center,
@@ -109,11 +109,11 @@ class CustomUnitsScreen extends StatelessWidget {
                             leading: const Icon(Icons.inventory_2_rounded, color: AppColors.brand),
                             title: Text(
                               pkg.name,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
                             ),
                             subtitle: Text(
                               '1 ${pkg.parentUnit} = ${pkg.quantity} ${pkg.childUnit}',
-                              style: const TextStyle(color: AppColors.saveKey, fontSize: 13),
+                              style: TextStyle(color: AppColors.saveKey, fontSize: 13),
                             ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -171,7 +171,7 @@ class CustomUnitsScreen extends StatelessWidget {
             ),
             Expanded(
               child: provider.customUnits.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Text(
                         'No custom units created yet.',
                         style: TextStyle(color: AppColors.textMuted, fontSize: 14),
@@ -194,11 +194,11 @@ class CustomUnitsScreen extends StatelessWidget {
                             leading: Icon(cat?.icon ?? Icons.tune_rounded, color: AppColors.saveKey),
                             title: Text(
                               '${unit.name} (${unit.symbol})',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
                             ),
                             subtitle: Text(
                               '${cat?.name ?? unit.category} • 1 ${unit.symbol} = ${unit.conversionFactor} ${unit.baseUnit}',
-                              style: const TextStyle(color: AppColors.textExpression, fontSize: 12),
+                              style: TextStyle(color: AppColors.textExpression, fontSize: 12),
                             ),
                             trailing: IconButton(
                               icon: const Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
@@ -237,11 +237,11 @@ class CustomUnitsScreen extends StatelessWidget {
           backgroundColor: AppColors.card,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: AppColors.border),
+            side: BorderSide(color: AppColors.border),
           ),
           title: Text(
             existing == null ? 'Add Packaging Rule' : 'Edit Packaging Rule',
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
           ),
           content: SingleChildScrollView(
             child: Column(
@@ -314,11 +314,11 @@ class CustomUnitsScreen extends StatelessWidget {
             backgroundColor: AppColors.card,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
-              side: const BorderSide(color: AppColors.border),
+              side: BorderSide(color: AppColors.border),
             ),
-            title: const Text(
+            title: Text(
               'Add Custom Unit',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
             ),
             content: SingleChildScrollView(
               child: Column(
@@ -327,8 +327,8 @@ class CustomUnitsScreen extends StatelessWidget {
                   DropdownButtonFormField<UnitCategoryId>(
                     initialValue: selectedCat,
                     dropdownColor: AppColors.card,
-                    style: const TextStyle(color: Colors.white),
-                    decoration: const InputDecoration(
+                    style: TextStyle(color: AppColors.textResult),
+                    decoration: InputDecoration(
                       labelText: 'Category',
                       labelStyle: TextStyle(color: AppColors.textMuted),
                     ),
@@ -391,19 +391,19 @@ class CustomUnitsScreen extends StatelessWidget {
     return TextField(
       controller: ctrl,
       keyboardType: isNumeric ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
-      style: const TextStyle(color: Colors.white),
+      style: TextStyle(color: AppColors.textResult),
       decoration: InputDecoration(
         labelText: hint,
-        labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+        labelStyle: TextStyle(color: AppColors.textMuted, fontSize: 13),
         filled: true,
         fillColor: AppColors.surface,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: AppColors.border),
         ),
       ),
     );

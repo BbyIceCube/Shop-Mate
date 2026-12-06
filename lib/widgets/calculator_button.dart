@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/constants.dart';
 
 /// Reusable ergonomic calculator button with large touch target, tactile press scale, and ripple feedback.
 class CalculatorButton extends StatefulWidget {
@@ -67,7 +68,9 @@ class _CalculatorButtonState extends State<CalculatorButton> {
                 colors: _isPressed ? [bottomColor, topColor] : [topColor, bottomColor],
               ),
               border: Border.all(
-                color: Colors.white.withAlpha(isVibrant ? 55 : 22),
+                color: isVibrant
+                    ? Colors.white.withAlpha(55)
+                    : AppColors.highlightBorder,
                 width: 1.0,
               ),
               boxShadow: _isPressed
@@ -76,7 +79,7 @@ class _CalculatorButtonState extends State<CalculatorButton> {
                       BoxShadow(
                         color: isVibrant
                             ? widget.backgroundColor.withAlpha(55)
-                            : Colors.black.withAlpha(100),
+                            : AppColors.shadowColorLight,
                         blurRadius: isVibrant ? 10 : 6,
                         offset: const Offset(0, 3),
                       ),

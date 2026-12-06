@@ -79,29 +79,30 @@ class HistoryTile extends StatelessWidget {
                     const SizedBox(width: 8),
                   ],
                   Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: "${item.expression} ",
-                            style: const TextStyle(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            "${item.expression} ",
+                            style: TextStyle(
                               fontSize: 13.5,
                               color: AppColors.textExpression,
                               fontWeight: FontWeight.w500,
                             ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          TextSpan(
-                            text: "= ${item.result}",
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textResult,
-                            ),
+                        ),
+                        Text(
+                          "= ${item.result}",
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textResult,
                           ),
-                        ],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -112,7 +113,7 @@ class HistoryTile extends StatelessWidget {
                       color: AppColors.cardTop,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
-                        side: const BorderSide(color: AppColors.highlightBorder),
+                        side: BorderSide(color: AppColors.highlightBorder),
                       ),
                       onSelected: onChangePaymentType,
                       itemBuilder: (context) => PaymentType.all.map((type) {
@@ -128,7 +129,7 @@ class HistoryTile extends StatelessWidget {
                               Text(
                                 PaymentType.label(type),
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: AppColors.textResult,
                                   fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
                                 ),
                               ),
@@ -154,7 +155,7 @@ class HistoryTile extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     formattedTime,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10.5,
                       color: AppColors.textMuted,
                     ),

@@ -32,13 +32,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
         backgroundColor: AppColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
-        title: const Text(
+        title: Text(
           "Clear All History?",
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
         ),
-        content: const Text(
+        content: Text(
           "This will permanently delete all saved calculations from the database. This action cannot be undone.",
           style: TextStyle(color: AppColors.textExpression),
         ),
@@ -92,10 +92,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
         elevation: 0,
         title: Row(
           children: [
-            const Text(
+            Text(
               "Sale History",
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.textResult,
                 fontWeight: FontWeight.bold,
                 fontSize: 20,
               ),
@@ -111,7 +111,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 ),
                 child: Text(
                   FormatNumber.formatBytes(historyProvider.dbSizeBytes),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textMuted,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -122,7 +122,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ],
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textResult),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -135,7 +135,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         ],
       ),
       body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
         child: historyProvider.isLoading
             ? const Center(child: CircularProgressIndicator(color: AppColors.brand))
             : summaries.isEmpty
@@ -190,11 +190,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
         gradient: AppColors.cardGradient,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.highlightBorder, width: 1.0),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Colors.black38,
+            color: AppColors.shadowColorLight,
             blurRadius: 8,
-            offset: Offset(0, 3),
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -225,10 +225,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: AppColors.textResult,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -236,7 +236,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         children: [
                           Text(
                             "${summary.saleCount} ${summary.saleCount == 1 ? 'sale' : 'sales'}",
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: AppColors.textExpression,
@@ -256,11 +256,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 alignment: Alignment.centerLeft,
                                 child: Text(
                                   "Total: ${summary.formattedTotal}",
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w800,
                                     color: AppColors.saveKey,
-                                    fontFeatures: [FontFeature.tabularFigures()],
+                                    fontFeatures: const [FontFeature.tabularFigures()],
                                   ),
                                 ),
                               ),
@@ -272,7 +272,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                const Icon(
+                Icon(
                   Icons.arrow_forward_ios_rounded,
                   color: AppColors.textExpression,
                   size: 15,
@@ -289,18 +289,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
+        children: [
           Icon(Icons.receipt_long_rounded, size: 72, color: AppColors.textMuted),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Text(
             "No Saved Sales",
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: AppColors.textResult,
             ),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
             "Saved customer bills will appear in date dropdowns.",
             style: TextStyle(fontSize: 14, color: AppColors.textMuted),

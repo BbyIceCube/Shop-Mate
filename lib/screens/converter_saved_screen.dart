@@ -24,12 +24,12 @@ class ConverterSavedScreen extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: AppColors.card,
           elevation: 0,
-          title: const Text(
+          title: Text(
             'Saved & History',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 19),
+            style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold, fontSize: 19),
           ),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+            icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textResult),
             onPressed: () => Navigator.pop(context),
           ),
           actions: [
@@ -40,18 +40,18 @@ class ConverterSavedScreen extends StatelessWidget {
                 onPressed: () => _confirmClearHistory(context, provider),
               ),
           ],
-          bottom: const TabBar(
+          bottom: TabBar(
             indicatorColor: AppColors.brand,
             labelColor: AppColors.brand,
             unselectedLabelColor: AppColors.textExpression,
-            tabs: [
+            tabs: const [
               Tab(icon: Icon(Icons.star_rounded, size: 18), text: 'Favorites'),
               Tab(icon: Icon(Icons.history_rounded, size: 18), text: 'History'),
             ],
           ),
         ),
         body: Container(
-          decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+          decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
           child: TabBarView(
             children: [
               _buildFavoritesTab(context, provider),
@@ -65,7 +65,7 @@ class ConverterSavedScreen extends StatelessWidget {
 
   Widget _buildFavoritesTab(BuildContext context, UnitConverterProvider provider) {
     if (provider.favorites.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
           'No favorite conversions yet.\nTap the ★ icon inside any converter.',
           textAlign: TextAlign.center,
@@ -95,11 +95,11 @@ class ConverterSavedScreen extends StatelessWidget {
                 leading: Icon(cat?.icon ?? Icons.star_rounded, color: AppColors.brand),
                 title: Text(
                   '${fav.fromUnit} → ${fav.toUnit}',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
                   cat?.name ?? fav.category,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                 ),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
@@ -124,7 +124,7 @@ class ConverterSavedScreen extends StatelessWidget {
 
   Widget _buildHistoryTab(BuildContext context, UnitConverterProvider provider) {
     if (provider.history.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
           'No conversion history yet.',
           style: TextStyle(color: AppColors.textMuted, fontSize: 14),
@@ -154,15 +154,15 @@ class ConverterSavedScreen extends StatelessWidget {
                 leading: Icon(cat?.icon ?? Icons.history_rounded, color: AppColors.brand),
                 title: Text(
                   '${item.inputValue} ${item.fromUnit} = ${item.result} ${item.toUnit}',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: AppColors.textResult,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
                 ),
                 subtitle: Text(
                   '${cat?.name ?? item.category} • $timeStr',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                 ),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
@@ -197,13 +197,13 @@ class ConverterSavedScreen extends StatelessWidget {
         backgroundColor: AppColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: AppColors.border),
         ),
-        title: const Text(
+        title: Text(
           'Clear Conversion History?',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
         ),
-        content: const Text(
+        content: Text(
           'This will permanently remove all saved unit conversion history.',
           style: TextStyle(color: AppColors.textExpression),
         ),
