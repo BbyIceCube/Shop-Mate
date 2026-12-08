@@ -415,32 +415,14 @@ class DatabaseHelper {
       return keys.map((key) {
         final items = grouped[key]!;
         var totalMinor = 0;
-        var cashMinor = 0;
-        var mobileMinor = 0;
-        var creditMinor = 0;
         for (final item in items) {
           totalMinor += item.resultMinor;
-          switch (PaymentType.normalize(item.paymentType)) {
-            case PaymentType.mobile:
-              mobileMinor += item.resultMinor;
-              break;
-            case PaymentType.credit:
-              creditMinor += item.resultMinor;
-              break;
-            case PaymentType.cash:
-            default:
-              cashMinor += item.resultMinor;
-              break;
-          }
         }
         return DailySummary(
           dateKey: key,
           date: FormatNumber.dateTimeFromDateKey(key),
           saleCount: items.length,
           totalMinor: totalMinor,
-          cashMinor: cashMinor,
-          mobileMinor: mobileMinor,
-          creditMinor: creditMinor,
         );
       }).toList();
     }
@@ -450,10 +432,7 @@ class DatabaseHelper {
       SELECT
         date_key,
         COUNT(*) AS sale_count,
-        COALESCE(SUM(result_minor), 0) AS total_minor,
-        COALESCE(SUM(CASE WHEN LOWER(COALESCE(payment_type, 'cash')) NOT IN ('mobile', 'credit') THEN result_minor ELSE 0 END), 0) AS cash_minor,
-        COALESCE(SUM(CASE WHEN LOWER(payment_type) = 'mobile' THEN result_minor ELSE 0 END), 0) AS mobile_minor,
-        COALESCE(SUM(CASE WHEN LOWER(payment_type) = 'credit' THEN result_minor ELSE 0 END), 0) AS credit_minor
+        COALESCE(SUM(result_minor), 0) AS total_minor
       FROM $_tableName
       GROUP BY date_key
       ORDER BY date_key DESC
@@ -466,9 +445,6 @@ class DatabaseHelper {
         date: FormatNumber.dateTimeFromDateKey(dateKey),
         saleCount: (row['sale_count'] as int?) ?? 0,
         totalMinor: (row['total_minor'] as int?) ?? 0,
-        cashMinor: (row['cash_minor'] as int?) ?? 0,
-        mobileMinor: (row['mobile_minor'] as int?) ?? 0,
-        creditMinor: (row['credit_minor'] as int?) ?? 0,
       );
     }).toList();
   }

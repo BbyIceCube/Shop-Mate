@@ -9,7 +9,8 @@ An offline-first Flutter calculator and unit converter built for shopkeepers, re
 ### 1. Shopkeeper Calculator
 - **Arithmetic & Live Preview:** Evaluates multi-term expressions (`+`, `-`, `×`, `÷`) with standard operator precedence, decimal support, `00` fast-entry key, negative numbers, and division-by-zero protection.
 - **Editable Expression & Result Fields:** Tap anywhere inside the expression or result line to position the cursor and edit with on-screen keys or a physical keyboard. The active field smoothly animates to the large bold font.
-- **Explicit Save (`SAVE`):** Pressing `=` evaluates without auto-saving; bills are committed to local storage only when `SAVE` is tapped.
+- **Auto-Save on `=`:** Pressing `=` (on-screen button or physical `Enter` / `=`) evaluates the expression and automatically saves valid bills to local storage (skipping empty inputs, error states, and `M+` edit mode).
+- **Paid & Change Calculation:** After evaluating a bill, tap **Paid** to enter the amount received and see live **Change** or **Short** amounts; pressing `=` again saves the Paid/Change figures to the bill.
 - **Clear & Delete Controls:**
   - `DEL` deletes at the active cursor position.
   - `C` clears the current calculation while preserving memory.
@@ -25,7 +26,7 @@ An offline-first Flutter calculator and unit converter built for shopkeepers, re
 
 ### 3. Sale History & Local Database
 - **Recent Bills Bar:** Shows the 3 most recently saved bills on the display panel for one-tap restore.
-- **In-Place Bill Editing:** Restoring a saved bill from recent bills or Sale History and pressing `SAVE` updates the existing record instead of creating a duplicate.
+- **In-Place Bill Editing:** Restoring a saved bill from recent bills or Sale History and pressing `=` after editing updates the existing record instead of creating a duplicate.
 - **Date-Grouped Sale History:** Groups saved bills by calendar date with SQL `SUM()` daily totals and database size inspection (`AppBar` badge).
 - **Date Sales Detail Page:** Tapping a date opens a numbered single-line list (`#1`, `#2`, ...) with swipe or button delete and confirmation dialogs for individual bills, single days, or clearing all history.
 - **Optimized SQLite Storage (`v3`):** Stores monetary results in exact integer minor units (`result_minor`), local `date_key` (`YYYYMMDD`), and Unix-second timestamps with WAL mode, composite indexing, lossless migrations, and `VACUUM` on bulk deletes (with `localStorage` fallback on Web).

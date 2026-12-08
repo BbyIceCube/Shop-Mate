@@ -416,7 +416,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       ),
       child: Column(
         children: [
-          // Row 1: M+, M-, DEL, SAVE 💾 (Highlighted Top-Right anchor)
+          // Row 1: M+, M-, DEL (2x width)
           Expanded(
             flex: 1,
             child: Row(
@@ -435,31 +435,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 ),
                 CalculatorButton(
                   label: "DEL",
+                  flex: 2,
                   backgroundColor: AppColors.actionKey,
                   textColor: AppColors.actionKeyText,
                   onTap: () => calc.deleteLast(),
-                ),
-                CalculatorButton(
-                  label: "SAVE",
-                  customWidget: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.save_rounded, color: Colors.white, size: 18),
-                      SizedBox(width: 4),
-                      Text(
-                        "SAVE",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  backgroundColor: AppColors.saveKey,
-                  textColor: AppColors.saveKeyText,
-                  onTap: () => calc.save(),
                 ),
               ],
             ),

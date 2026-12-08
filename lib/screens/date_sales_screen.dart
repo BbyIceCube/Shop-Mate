@@ -6,7 +6,6 @@ import '../providers/history_provider.dart';
 import '../utils/constants.dart';
 import '../utils/format_number.dart';
 import '../widgets/history_tile.dart';
-import '../widgets/payment_type_badge.dart';
 
 /// Detail page displaying all saved sales for a specific calendar date.
 class DateSalesScreen extends StatefulWidget {
@@ -36,19 +35,6 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
 
   int _calculateTotalMinor(List<HistoryModel> sales) {
     return sales.fold<int>(0, (sum, item) => sum + item.resultMinor);
-  }
-
-  Map<String, int> _calculateBreakdownMinor(List<HistoryModel> sales) {
-    final map = <String, int>{
-      PaymentType.cash: 0,
-      PaymentType.mobile: 0,
-      PaymentType.credit: 0,
-    };
-    for (final item in sales) {
-      final type = PaymentType.normalize(item.paymentType);
-      map[type] = (map[type] ?? 0) + item.resultMinor;
-    }
-    return map;
   }
 
   Future<bool> _confirmDeleteSale(BuildContext context, HistoryModel item) async {
@@ -227,20 +213,6 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 10),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.surface.withAlpha(150),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: AppColors.border),
-                                  ),
-                                  child: PaymentBreakdownRow(
-                                    totalsMinor: _calculateBreakdownMinor(sales),
-                                    fontSize: 12,
-                                  ),
-                                ),
                               ],
                             ),
                           ),
@@ -259,13 +231,6 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
                                   onTap: () {
                                     context.read<CalculatorProvider>().restoreSaved(item);
                                     Navigator.popUntil(context, (route) => route.isFirst);
-                                  },
-                                  onChangePaymentType: (newType) async {
-                                    final updated = item.copyWith(paymentType: newType);
-                                    await historyProvider.updateOne(updated);
-                                    if (context.mounted) {
-                                      await context.read<CalculatorProvider>().syncExternalUpdate(updated);
-                                    }
                                   },
                                   onDelete: () async {
                                     if (item.id != null) {

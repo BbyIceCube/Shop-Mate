@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/history_model.dart';
 import '../utils/constants.dart';
-import 'payment_type_badge.dart';
 
 /// Compact single-line item tile for the calculation history list.
 class HistoryTile extends StatelessWidget {
@@ -11,7 +10,6 @@ class HistoryTile extends StatelessWidget {
   final VoidCallback onTap;
   final Future<bool> Function()? confirmDelete;
   final VoidCallback onDelete;
-  final ValueChanged<String>? onChangePaymentType;
 
   const HistoryTile({
     super.key,
@@ -20,7 +18,6 @@ class HistoryTile extends StatelessWidget {
     required this.onTap,
     this.confirmDelete,
     required this.onDelete,
-    this.onChangePaymentType,
   });
 
   @override
@@ -105,53 +102,6 @@ class HistoryTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  if (onChangePaymentType != null)
-                    PopupMenuButton<String>(
-                      tooltip: 'Change payment method',
-                      padding: EdgeInsets.zero,
-                      color: AppColors.cardTop,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        side: BorderSide(color: AppColors.highlightBorder),
-                      ),
-                      onSelected: onChangePaymentType,
-                      itemBuilder: (context) => PaymentType.all.map((type) {
-                        final isCurrent = PaymentType.normalize(item.paymentType) == type;
-                        final color = PaymentType.color(type);
-                        return PopupMenuItem<String>(
-                          value: type,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(PaymentType.icon(type), size: 17, color: color),
-                              const SizedBox(width: 10),
-                              Text(
-                                PaymentType.label(type),
-                                style: TextStyle(
-                                  color: AppColors.textResult,
-                                  fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
-                                ),
-                              ),
-                              if (isCurrent) ...[
-                                const SizedBox(width: 10),
-                                Icon(Icons.check_rounded, size: 16, color: color),
-                              ],
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                      child: PaymentTypeBadge(
-                        paymentType: item.paymentType,
-                        fontSize: 10,
-                        showDropdownIcon: true,
-                      ),
-                    )
-                  else
-                    PaymentTypeBadge(
-                      paymentType: item.paymentType,
-                      fontSize: 10,
-                    ),
                   const SizedBox(width: 6),
                   Text(
                     formattedTime,

@@ -53,10 +53,9 @@ class AppColors {
   static Color get memoryKeyText =>
       isLightMode ? const Color(0xFFD97706) : const Color(0xFFFF9F0A);
 
-  // 5. Save key (SAVE)
+  // 5. Accent highlights (saved banner, change text, daily totals)
   static Color get saveKey =>
       isLightMode ? const Color(0xFF16A34A) : const Color(0xFF30D158);
-  static const Color saveKeyText = Color(0xFFFFFFFF);
 
   // 6. Equals key (=)
   static const Color equalsKey = Color(0xFFFF9F0A);
@@ -99,17 +98,6 @@ class AppColors {
             ? const [Color(0xFFFFFFFF), Color(0xFFF3F6FC)]
             : const [Color(0xFF1D202A), Color(0xFF12141A)],
       );
-
-  static LinearGradient get floatingPanelGradient => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: isLightMode
-            ? const [Color(0xF5FFFFFF), Color(0xF5F1F4FA)]
-            : const [Color(0xF0252936), Color(0xF0151821)],
-      );
-
-  static Color get floatingBorder =>
-      isLightMode ? const Color(0xFFD0D7E5) : Colors.white.withAlpha(34);
 
   static LinearGradient get backgroundGradient => LinearGradient(
         begin: Alignment.topCenter,

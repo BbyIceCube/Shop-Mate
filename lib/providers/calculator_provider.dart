@@ -6,7 +6,7 @@ import '../services/calculator_engine.dart';
 import '../utils/format_number.dart';
 
 /// Provider managing active calculator input, live arithmetic evaluation,
-/// shop memory accumulator, and manual SQLite persistence on SAVE.
+/// shop memory accumulator, and automatic SQLite persistence on `=`.
 class CalculatorProvider extends ChangeNotifier {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
 
@@ -18,13 +18,10 @@ class CalculatorProvider extends ChangeNotifier {
   bool _isEditingMemory = false;
   String _paidInput = "";
   bool _isPaidFocused = false;
-  String _lastUsedPaymentType = PaymentType.cash;
-  String _selectedPaymentType = PaymentType.cash;
-  bool _showPaymentTypeSelector = false;
-  bool _hasExplicitPaymentPreference = false;
   int? _cursorOffset;
   String? _lastSavedKey;
   HistoryModel? _editingItem;
+  Future<void>? _pendingCommit;
   String? _feedbackMessage;
   bool _feedbackIsWarning = false;
   Timer? _feedbackTimer;
@@ -41,9 +38,6 @@ class CalculatorProvider extends ChangeNotifier {
   bool get isEditing => _editingItem != null;
   String get paidInput => _paidInput;
   bool get isPaidFocused => _isPaidFocused;
-  String get selectedPaymentType => _selectedPaymentType;
-  String get lastUsedPaymentType => _lastUsedPaymentType;
-  bool get showPaymentTypeSelector => _showPaymentTypeSelector;
   int? get cursorOffset => _cursorOffset;
   String? get feedbackMessage => _feedbackMessage;
   bool get feedbackIsWarning => _feedbackIsWarning;
@@ -83,12 +77,6 @@ class CalculatorProvider extends ChangeNotifier {
   Future<void> loadRecentSaved() async {
     try {
       _recentSaved = await _dbHelper.getRecent(3);
-      if (!_hasExplicitPaymentPreference && _recentSaved.isNotEmpty) {
-        _lastUsedPaymentType = PaymentType.normalize(_recentSaved.first.paymentType);
-        if (!_showPaymentTypeSelector && _editingItem == null) {
-          _selectedPaymentType = _lastUsedPaymentType;
-        }
-      }
       notifyListeners();
     } catch (e) {
       debugPrint('Error loading recent calculations: $e');
@@ -302,10 +290,6 @@ class CalculatorProvider extends ChangeNotifier {
       }
       _paidInput = "";
       _hasEvaluated = false;
-      if (_editingItem == null) {
-        _showPaymentTypeSelector = false;
-        _selectedPaymentType = _lastUsedPaymentType;
-      }
       _lastSavedKey = null;
       _cursorOffset = null;
     }
@@ -401,13 +385,21 @@ class CalculatorProvider extends ChangeNotifier {
     _showFeedback("All Cleared");
   }
 
-  /// Evaluates the expression (=).
-  /// Only calculates and displays result. Does NOT auto-save.
-  /// If currently editing M+ expression, updates M+ memory with the new result.
-  void evaluate() {
+  /// Evaluates the expression (=) and auto-saves valid bills to SQLite.
+  /// If currently editing M+ expression, updates M+ memory without saving a bill.
+  Future<void> evaluate() async {
     if (_expression.trim().isEmpty) {
-      showWarning("Enter a calculation first");
-      return;
+      if (_hasEvaluated && !_hasResultError && (_result != "0" || hasMemory)) {
+        final fallbackExpr = _memoryTerms.isNotEmpty
+            ? _memoryTerms.join('')
+            : _result.replaceAll(',', '');
+        _expression = fallbackExpr.startsWith('+')
+            ? fallbackExpr.substring(1)
+            : fallbackExpr;
+      } else {
+        showWarning("Enter a calculation first");
+        return;
+      }
     }
 
     final evaluated = CalculatorEngine.evaluate(_expression);
@@ -425,38 +417,21 @@ class CalculatorProvider extends ChangeNotifier {
 
     if (_isEditingMemory) {
       final newVal = _extractCurrentNumericValue();
+      _isEditingMemory = false;
       if (newVal != null) {
         _memory = newVal;
         _memoryTerms
           ..clear()
           ..add(_expression);
-        _isEditingMemory = false;
         _showFeedback("M: ${FormatNumber.format(_memory)} Updated ✓");
         return;
       }
-      _isEditingMemory = false;
+      notifyListeners();
+      return;
     }
 
     notifyListeners();
-  }
-
-  /// Evaluates if needed and rejects empty or invalid calculations before saving.
-  bool _validateBillForSave() {
-    if (!_hasEvaluated && _expression.trim().isNotEmpty) {
-      evaluate();
-    }
-
-    if (_result == "0" && _expression.isEmpty) {
-      showWarning("Nothing to save");
-      return false;
-    }
-
-    if (_hasResultError) {
-      showWarning("Cannot save invalid bill");
-      return false;
-    }
-
-    return true;
+    await _commitBill();
   }
 
   String _buildBillKey(
@@ -464,44 +439,39 @@ class CalculatorProvider extends ChangeNotifier {
     String result,
     int? paidMinorValue,
     int? changeMinorValue,
-    String paymentType,
   ) {
-    return "$expression=$result|p=$paidMinorValue|c=$changeMinorValue|t=$paymentType";
+    return "$expression=$result|p=$paidMinorValue|c=$changeMinorValue";
   }
 
-  /// Validates the current bill and opens the floating payment-type selector.
-  /// Data is persisted to SQLite only after a payment method is selected.
-  Future<bool> save() async {
-    if (!_validateBillForSave()) return false;
-
-    _selectedPaymentType = _editingItem != null
-        ? PaymentType.normalize(_selectedPaymentType)
-        : _lastUsedPaymentType;
-    _showPaymentTypeSelector = true;
-    _clearFeedbackState();
-    notifyListeners();
-    return true;
+  /// Serializes bill commits so repeated rapid `=` taps reuse [_editingItem].
+  Future<void> _commitBill() async {
+    final previous = _pendingCommit;
+    if (previous != null) {
+      await previous;
+    }
+    final commit = _performCommitBill();
+    _pendingCommit = commit;
+    try {
+      await commit;
+    } finally {
+      if (identical(_pendingCommit, commit)) {
+        _pendingCommit = null;
+      }
+    }
   }
 
-  /// Selects a payment type (`cash`, `mobile`, `credit`), closes the floating
-  /// payment selector, commits the bill into SQLite, and displays "Bill Saved ✓".
-  Future<bool> selectPaymentType(String type) async {
-    final normalized = PaymentType.normalize(type);
-    _selectedPaymentType = normalized;
-    _lastUsedPaymentType = normalized;
-    _hasExplicitPaymentPreference = true;
-    _showPaymentTypeSelector = false;
+  /// Inserts a new bill or updates [_editingItem] in place, showing "Bill Saved ✓".
+  Future<void> _performCommitBill() async {
+    if (_expression.trim().isEmpty || _hasResultError) return;
 
-    if (!_validateBillForSave()) return false;
-
-    final expressionToSave = _expression.isEmpty ? _result : _expression;
+    final expressionToSave = _expression;
     final pMinor = paidMinor;
     final cMinor = pMinor != null ? pMinor - FormatNumber.toMinorUnits(_result) : null;
-    final key = _buildBillKey(expressionToSave, _result, pMinor, cMinor, normalized);
+    final key = _buildBillKey(expressionToSave, _result, pMinor, cMinor);
 
     if (_lastSavedKey == key && _editingItem != null) {
       _showFeedback("Bill Saved ✓");
-      return true;
+      return;
     }
 
     final model = HistoryModel(
@@ -509,7 +479,6 @@ class CalculatorProvider extends ChangeNotifier {
       result: _result,
       paidMinor: pMinor,
       changeMinor: cMinor,
-      paymentType: normalized,
       createdAt: DateTime.now(),
     );
 
@@ -521,7 +490,6 @@ class CalculatorProvider extends ChangeNotifier {
           paidMinor: pMinor,
           changeMinor: cMinor,
           clearPaymentDetails: pMinor == null,
-          paymentType: normalized,
         );
         await _dbHelper.update(updated);
         _editingItem = updated;
@@ -533,19 +501,10 @@ class CalculatorProvider extends ChangeNotifier {
       }
       await loadRecentSaved();
       _showFeedback("Bill Saved ✓");
-      return true;
     } catch (e) {
       debugPrint("Error saving bill: $e");
       _showFeedback("Failed to save bill");
-      return false;
     }
-  }
-
-  /// Hides the floating payment-type selector when clicking outside.
-  void dismissPaymentTypeSelector() {
-    if (!_showPaymentTypeSelector) return;
-    _showPaymentTypeSelector = false;
-    notifyListeners();
   }
 
   /// Adds current result to running session memory (M+).
@@ -644,7 +603,6 @@ class CalculatorProvider extends ChangeNotifier {
 
   /// Restores a previously saved calculation into the active calculator for editing.
   void restoreSaved(HistoryModel item) {
-    final normalizedType = PaymentType.normalize(item.paymentType);
     _expression = item.expression;
     _result = item.result;
     _paidInput = item.paidMinor != null
@@ -652,8 +610,6 @@ class CalculatorProvider extends ChangeNotifier {
         : "";
     _isPaidFocused = false;
     _hasEvaluated = true;
-    _showPaymentTypeSelector = false;
-    _selectedPaymentType = normalizedType;
     _isEditingMemory = false;
     _cursorOffset = null;
     _editingItem = item;
@@ -662,27 +618,8 @@ class CalculatorProvider extends ChangeNotifier {
       item.result,
       item.paidMinor,
       item.changeMinor,
-      normalizedType,
     );
     notifyListeners();
-  }
-
-  /// Syncs external updates (e.g. changing payment method in Sale History)
-  /// with recent bills and the currently loaded item if active.
-  Future<void> syncExternalUpdate(HistoryModel updated) async {
-    if (_editingItem != null && _editingItem!.id == updated.id) {
-      final normalized = PaymentType.normalize(updated.paymentType);
-      _editingItem = updated;
-      _selectedPaymentType = normalized;
-      _lastSavedKey = _buildBillKey(
-        updated.expression,
-        updated.result,
-        updated.paidMinor,
-        updated.changeMinor,
-        normalized,
-      );
-    }
-    await loadRecentSaved();
   }
 
   void _resetBillState({String initialExpression = ""}) {
@@ -691,17 +628,9 @@ class CalculatorProvider extends ChangeNotifier {
     _paidInput = "";
     _isPaidFocused = false;
     _hasEvaluated = false;
-    _showPaymentTypeSelector = false;
-    _selectedPaymentType = _lastUsedPaymentType;
     _cursorOffset = null;
     _lastSavedKey = null;
     _editingItem = null;
-  }
-
-  void _clearFeedbackState() {
-    _feedbackTimer?.cancel();
-    _feedbackMessage = null;
-    _feedbackIsWarning = false;
   }
 
   void _updateLiveResult() {

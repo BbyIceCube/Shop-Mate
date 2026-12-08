@@ -219,9 +219,9 @@ The entire screen is a single `Column` with no scrolling. Everything is visible 
 ║                                                  ║
 ╠══════════════════════════════════════════════════╣
 ║                                                  ║
-║  ┌────┐  ┌────┐  ┌────┐  ┌──────────────────┐   ║
-║  │ M+ │  │ M- │  │ DEL│  │     SAVE  💾     │   ║ ← Row 1: memory + delete + SAVE
-║  └────┘  └────┘  └────┘  └──────────────────┘   ║
+║  ┌────┐  ┌────┐  ┌─────────────┐  ┌────┐        ║
+║  │ M+ │  │ M- │  │     DEL     │  │ ...│        ║ ← Row 1: M+, M-, wide DEL (2 cols)
+║  └────┘  └────┘  └─────────────┘  └────┘        ║
 ║                                                  ║
 ║  ┌────┐  ┌────┐  ┌────┐  ┌────┐                 ║
 ║  │ C  │  │  ÷ │  │  × │  │  - │                 ║ ← Row 2: clear + operators
@@ -249,11 +249,9 @@ The entire screen is a single `Column` with no scrolling. Everything is visible 
 
 1. **`=` spans two rows.** It's the most pressed button on a bill calculator. A tall target means the shopkeeper's thumb hits it without looking. This is how every serious Casio shop calculator works.
 
-2. **`SAVE` is wide (spans 2 columns).** It's the commitment action — big and green so it's unmissable. It's separated from `=` to prevent accidental saves. `=` evaluates and shows the result. `SAVE` commits it to the database, refreshes the saved-results bar, and clears the display for the next customer.
+2. **Top utility row (`M+`, `M-`, `DEL`).** Removing `SAVE` lets `DEL` span 2 columns cleanly at the top-right, giving a large target while `=` handles both evaluation and auto-saving valid bills.
 
-3. **Row 1 is the utility row** — `M+`, `M-`, `DEL`, `SAVE`. These are used less often than digits and operators, so they sit at the top where they won't be hit by accident.
-
-4. **Row 2 groups `C` with operators** because clearing is a mid-calculation action, not a commit action. Having `C` next to `SAVE` in the old layout was an accident waiting to happen.
+3. **Row 2 groups `AC` / `C` with operators** because clearing is a mid-calculation action separated cleanly from digits.
 
 5. **Bottom row has no `=` duplicate.** The old draft had `=` twice — that wastes space and confuses muscle memory.
 
@@ -308,8 +306,7 @@ Built on a restrained 6-color palette. No gradients, no shadows deeper than `ele
 | `actionKeyText` | `#C62828` | Text on `C` and `DEL` |
 | `memoryKey` | `#FFF8E1` | `M+` and `M-` buttons |
 | `memoryKeyText` | `#E65100` | Text on memory buttons |
-| `saveKey` | `#1B5E20` | `SAVE` button background |
-| `saveKeyText` | `#FFFFFF` | Text on `SAVE` |
+| `saveKey` | `#30D158` | Saved banner, Change highlights, daily total pill |
 | `equalsKey` | `#4527A0` | `=` button background |
 | `equalsKeyText` | `#FFFFFF` | Text on `=` |
 | `expression` | `#424242` | Expression text in display |
@@ -330,7 +327,6 @@ Built on a restrained 6-color palette. No gradients, no shadows deeper than `ele
 | Live result | 42 sp | Bold |
 | Digit buttons | 24 sp | Medium |
 | Operator buttons | 26 sp | Bold |
-| `SAVE` label | 18 sp | Bold |
 | `=` label | 32 sp | Bold |
 
 ---
@@ -352,8 +348,7 @@ Methods:
   appendOperator(String op)  // "+", "-", "×", "÷"
   deleteLast()               // DEL
   clear()                    // C
-  evaluate()                 // = (calls engine, does NOT save)
-  save()                     // SAVE (calls evaluate first, then writes to DB, refreshes recent)
+  evaluate()                 // = (calls engine and auto-saves valid bills)
   memoryAdd()                // M+
   memorySubtract()           // M-
   memoryRecall()             // tap M: pill → paste value
@@ -362,11 +357,7 @@ Methods:
   loadRecentSaved()          // called on init & after save
 ```
 
-**Critical detail:** `evaluate()` and `save()` are separate actions.
-- `=` calls `evaluate()` — shows the result but does NOT touch the database.
-- `SAVE` calls `save()` — which internally calls `evaluate()`, writes to SQLite, refreshes the saved-results bar, and clears the display.
-
-This prevents the database from filling up with intermediate calculations. The shopkeeper hits `=` to check a subtotal, then `SAVE` only when the final bill is confirmed.
+**Critical detail:** Pressing `=` calls `evaluate()` — calculates the result immediately and auto-saves valid bills (`_commitBill()`), skipping empty expressions, error results, and `M+` memory-edit mode, while `_lastSavedKey` / `_editingItem` prevent duplicate inserts on repeated `=` presses.
 
 ### `HistoryProvider extends ChangeNotifier`
 

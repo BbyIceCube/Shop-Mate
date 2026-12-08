@@ -47,8 +47,8 @@ void main() {
 
       await dbHelper.insertBatch([
         HistoryModel(expression: '100+25.5', result: '125.5', createdAt: day1),
-        HistoryModel(expression: '200+0.5', result: '200.5', paymentType: PaymentType.mobile, createdAt: day1.add(const Duration(minutes: 5))),
-        HistoryModel(expression: '100', result: '100', paymentType: PaymentType.credit, createdAt: day1.add(const Duration(minutes: 10))),
+        HistoryModel(expression: '200+0.5', result: '200.5', createdAt: day1.add(const Duration(minutes: 5))),
+        HistoryModel(expression: '100', result: '100', createdAt: day1.add(const Duration(minutes: 10))),
         HistoryModel(expression: '500', result: '500', createdAt: day2),
       ]);
 
@@ -57,15 +57,11 @@ void main() {
       expect(summaries[0].dateKey, key1);
       expect(summaries[0].saleCount, 3);
       expect(summaries[0].totalMinor, 42600);
-      expect(summaries[0].cashMinor, 12550);
-      expect(summaries[0].mobileMinor, 20050);
-      expect(summaries[0].creditMinor, 10000);
       expect(summaries[0].formattedTotal, '426');
 
       expect(summaries[1].dateKey, key2);
       expect(summaries[1].saleCount, 1);
       expect(summaries[1].totalMinor, 50000);
-      expect(summaries[1].cashMinor, 50000);
 
       final day1Sales = await dbHelper.getByDate(key1);
       expect(day1Sales.length, 3);
@@ -159,7 +155,6 @@ void main() {
         final migrated = HistoryModel.fromMap(rows.first);
         expect(migrated.resultMinor, 125050);
         expect(migrated.result, '1,250.5');
-        expect(migrated.paymentType, PaymentType.cash);
         expect(migrated.paidMinor, isNull);
         expect(migrated.changeMinor, isNull);
         await v3Db.close();

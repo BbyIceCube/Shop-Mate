@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shop_calculator/database/database_helper.dart';
 import 'package:shop_calculator/main.dart';
-import 'package:shop_calculator/models/history_model.dart';
 import 'package:shop_calculator/providers/calculator_provider.dart';
 import 'package:shop_calculator/providers/theme_provider.dart';
 import 'package:shop_calculator/screens/calculator_screen.dart';
@@ -17,15 +17,19 @@ void main() {
     databaseFactory = databaseFactoryFfiNoIsolate;
   });
 
-  testWidgets('Calculator evaluates with = and saves only with SAVE button', (WidgetTester tester) async {
+  testWidgets('Calculator auto-saves on =, updates Paid/Change and restored bills in place',
+      (WidgetTester tester) async {
+    await DatabaseHelper.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    // Verify key elements exist
+    // Verify key elements exist and SAVE button is removed
     expect(find.text('Shop Mate'), findsOneWidget);
     expect(find.text('='), findsOneWidget);
+    expect(find.text('SAVE'), findsNothing);
+    expect(find.text('DEL'), findsOneWidget);
 
-    // Tap '1', '2', '5', '+', '3', '0', '0'
+    // Tap '1', '2', '5', '+', '3', '00'
     await tester.tap(find.text('1'));
     await tester.pump();
     await tester.tap(find.text('2'));
@@ -39,13 +43,26 @@ void main() {
     await tester.tap(find.text('00'));
     await tester.pump();
 
-    // Press '=' (evaluates, does not auto save)
+    // Press '=' -> evaluates AND auto-saves immediately
     await tester.tap(find.text('='));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    // Verify result is 425 and Paid button appears
+    // Verify result is 425, Paid button appears, and 'Bill Saved ✓' feedback is shown
     expect(find.text('425'), findsOneWidget);
     expect(find.text('Paid'), findsOneWidget);
+    expect(find.text('Bill Saved ✓'), findsOneWidget);
+
+    final calc = tester.element(find.byType(CalculatorScreen)).read<CalculatorProvider>();
+    expect(calc.recentSaved.length, 1);
+    expect(calc.recentSaved.first.result, '425');
+    expect(calc.recentSaved.first.paidMinor, isNull);
+    final firstBillId = calc.recentSaved.first.id;
+
+    // Repeated '=' on unchanged bill must NOT create a duplicate record
+    await tester.tap(find.text('='));
+    await tester.pumpAndSettle();
+    expect(calc.recentSaved.length, 1);
+    expect((await DatabaseHelper.instance.getAll()).length, 1);
 
     // Enter Paid = 500 -> Change: 75, then Paid = 300 -> Short: 125
     await tester.tap(find.text('Paid'));
@@ -68,18 +85,11 @@ void main() {
     await tester.pump();
     expect(find.text('Short: 125'), findsOneWidget);
 
-    // Verify that '=' did NOT show 'Bill Saved ✓' (no auto-save)
-    expect(find.text('Bill Saved ✓'), findsNothing);
-
-    // Trigger save -> opens payment options, then selecting Cash persists paid_minor & change_minor
-    final calc = tester.element(find.byType(CalculatorScreen)).read<CalculatorProvider>();
-    await calc.save();
-    await tester.pump();
-    await calc.selectPaymentType(PaymentType.cash);
-    await tester.pump();
-
-    // Verify calculation and paid/change saved in recent saved list
-    expect(calc.recentSaved.isNotEmpty, isTrue);
+    // Press '=' after editing Paid -> updates the SAME record with paidMinor & changeMinor
+    await tester.tap(find.text('='));
+    await tester.pumpAndSettle();
+    expect(calc.recentSaved.length, 1);
+    expect(calc.recentSaved.first.id, firstBillId);
     expect(calc.recentSaved.first.result, '425');
     expect(calc.recentSaved.first.paidMinor, 30000);
     expect(calc.recentSaved.first.changeMinor, -12500);
@@ -95,7 +105,7 @@ void main() {
     expect(calc.paidInput, '300');
     expect(find.text('Short: 125'), findsOneWidget);
 
-    // Restore the saved bill, edit it (+ 50), and save — should update existing record, not add a new one
+    // Edit restored bill (+ 50) and press '=' -> updates existing record in place
     final savedCountBefore = calc.recentSaved.length;
     calc.restoreSaved(calc.recentSaved.first);
     await tester.pump();
@@ -106,15 +116,11 @@ void main() {
     await tester.tap(find.text('0'));
     await tester.pump();
     await tester.tap(find.text('='));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(calc.result, '475');
     expect(calc.changeMinor, isNull);
-
-    await calc.save();
-    await tester.pump();
-    await calc.selectPaymentType(PaymentType.cash);
-    await tester.pump();
     expect(calc.recentSaved.length, savedCountBefore);
+    expect(calc.recentSaved.first.id, firstBillId);
     expect(calc.recentSaved.first.result, '475');
 
     // Add to memory, then verify next digit starts fresh and M+ shows running total
@@ -133,7 +139,18 @@ void main() {
     expect(calc.memory, 525.0);
     expect(calc.result, '525');
 
-    // Recall all M+ numbers as an editable expression, edit, and tap '=' to update M+
+    // Tapping '=' right after M+ stores the M+ value instead of showing a warning
+    final countBeforeMemorySave = (await DatabaseHelper.instance.getAll()).length;
+    await tester.tap(find.text('='));
+    await tester.pumpAndSettle();
+    expect(calc.feedbackIsWarning, isFalse);
+    expect(calc.feedbackMessage, 'Bill Saved ✓');
+    expect(calc.result, '525');
+    expect((await DatabaseHelper.instance.getAll()).length, countBeforeMemorySave + 1);
+    expect(calc.recentSaved.first.result, '525');
+
+    // Recall all M+ numbers as editable expression, edit, and tap '=' -> updates M+ WITHOUT saving bill
+    final countBeforeMemoryEdit = (await DatabaseHelper.instance.getAll()).length;
     calc.recallMemoryExpression();
     await tester.pump();
     expect(calc.expression, '475+50');
@@ -147,9 +164,10 @@ void main() {
     await tester.tap(find.text('00'));
     await tester.pump();
     await tester.tap(find.text('='));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(calc.result, '625');
     expect(calc.memory, 625.0);
+    expect((await DatabaseHelper.instance.getAll()).length, countBeforeMemoryEdit);
 
     // Verify AC clears expression, result, and memory
     await tester.tap(find.text('AC'));
@@ -208,11 +226,12 @@ void main() {
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('SAVE'), findsOneWidget);
+    expect(find.text('SAVE'), findsNothing);
+    expect(find.text('DEL'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Payment type defaults, switches in-place on SAVE, updates on edit, and breaks down in Sale History',
+  testWidgets('Auto-save skips empty/error, handles Enter key, and updates bills restored from Sale History',
       (WidgetTester tester) async {
     await DatabaseHelper.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
@@ -223,77 +242,52 @@ void main() {
     calc.allClear();
     await tester.pump();
 
-    // First bill: 100 = SAVE -> opens segmented control with Cash default, NOT saved yet
+    // 1. Empty '=' must NOT save
+    await tester.tap(find.text('='));
+    await tester.pumpAndSettle();
+    expect(calc.feedbackIsWarning, isTrue);
+    expect(calc.feedbackMessage, 'Enter a calculation first');
+    expect((await DatabaseHelper.instance.getAll()).isEmpty, isTrue);
+
+    // 2. Division by zero on '=' must NOT save
+    await tester.tap(find.text('1'));
+    await tester.pump();
+    await tester.tap(find.text('0').last);
+    await tester.pump();
+    await tester.tap(find.text('÷'));
+    await tester.pump();
+    await tester.tap(find.text('0').last);
+    await tester.pump();
+    await tester.tap(find.text('='));
+    await tester.pumpAndSettle();
+    expect(calc.result, 'Cannot divide by zero');
+    expect(calc.feedbackIsWarning, isTrue);
+    expect((await DatabaseHelper.instance.getAll()).isEmpty, isTrue);
+
+    await tester.tap(find.text('C'));
+    await tester.pump();
+
+    // 3. Valid expression with physical Enter auto-saves 1 bill
     calc.appendDigit('1');
     calc.appendDigit('0');
     calc.appendDigit('0');
-    calc.evaluate();
     await tester.pump();
-    await tester.tap(find.text('SAVE'));
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('payment_type_selector')), findsOneWidget);
-    expect(find.text('Bill Saved ✓'), findsNothing);
-    expect(calc.selectedPaymentType, PaymentType.cash);
-    expect(calc.recentSaved.length, 0);
-
-    // Tap Mobile Pay on segmented control -> saves bill, disappears in one click, shows "Bill Saved ✓"
-    await tester.tap(find.text('Mobile Pay'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('payment_type_selector')), findsNothing);
     expect(find.text('Bill Saved ✓'), findsOneWidget);
     expect(calc.recentSaved.length, 1);
-    expect(calc.recentSaved.first.paymentType, PaymentType.mobile);
+    expect(calc.recentSaved.first.result, '100');
 
-    // Second bill: 250 = SAVE -> defaults to Mobile Pay (last used), still NOT saved until selected
+    // Second distinct bill: 250 = -> auto-saves as 2nd bill
     calc.appendDigit('2');
     calc.appendDigit('5');
     calc.appendDigit('0');
-    calc.evaluate();
-    await tester.pump();
-    await tester.tap(find.text('SAVE'));
+    await calc.evaluate();
     await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('dismiss_payment_selector')), findsNothing);
-    expect(find.byKey(const Key('payment_type_selector')), findsOneWidget);
-    expect(calc.selectedPaymentType, PaymentType.mobile);
-    expect(calc.recentSaved.length, 1);
-
-    // Tapping outside the payment widget cancels/closes it without saving or showing "Bill Saved ✓"
-    await tester.tap(find.text('Shop Mate'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('payment_type_selector')), findsNothing);
-    expect(find.text('Bill Saved ✓'), findsNothing);
-    expect(calc.recentSaved.length, 1);
-
-    // Tap SAVE again on 250 and select Mobile Pay -> now saves as 2nd bill
-    await tester.tap(find.text('SAVE'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Mobile Pay'));
-    await tester.pumpAndSettle();
-    expect(find.text('Bill Saved ✓'), findsOneWidget);
     expect(calc.recentSaved.length, 2);
     expect(calc.recentSaved.first.result, '250');
-    expect(calc.recentSaved.first.paymentType, PaymentType.mobile);
 
-    // Restore first bill (100): payment selector stays hidden until SAVE is tapped
-    final firstBill = calc.recentSaved.last;
-    calc.restoreSaved(firstBill);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('payment_type_selector')), findsNothing);
-
-    await tester.tap(find.text('SAVE'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('payment_type_selector')), findsOneWidget);
-    await tester.tap(find.text('Credit'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('payment_type_selector')), findsNothing);
-
-    expect(calc.recentSaved.length, 2);
-    final updatedFirst = calc.recentSaved.firstWhere((e) => e.id == firstBill.id);
-    expect(updatedFirst.paymentType, PaymentType.credit);
-
-    // Wait for feedback timer, then navigate to Sale History and verify daily breakdown + detail badges
+    // Navigate to Sale History, verify total/count (and no payment selector/breakdown), tap first bill to restore
     await tester.pump(const Duration(seconds: 3));
     await tester.tap(find.byIcon(Icons.history_rounded));
     await tester.pumpAndSettle();
@@ -301,25 +295,29 @@ void main() {
     expect(find.byType(HistoryScreen), findsOneWidget);
     expect(find.text('2 sales'), findsOneWidget);
     expect(find.text('Total: 350'), findsOneWidget);
+    expect(find.text('Mobile Pay'), findsNothing);
+    expect(find.text('Credit'), findsNothing);
 
-    // Open date detail screen, verify badges & breakdown, and change Credit -> Cash directly from tile badge
     await tester.tap(find.text('2 sales'));
     await tester.pumpAndSettle();
-    expect(find.text('250'), findsOneWidget);
-    expect(find.text('100'), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('Mobile Pay'), findsOneWidget);
-    expect(find.text('Credit'), findsOneWidget);
+    expect(find.text('Total: 350'), findsOneWidget);
+    expect(find.text('Mobile Pay'), findsNothing);
 
-    await tester.tap(find.text('Credit'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Cash').last);
+    // Tap the '100' bill in DateSalesScreen -> restores into CalculatorScreen
+    await tester.tap(find.text('= 100'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Cash'), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('100'), findsOneWidget);
-    expect(find.text('250'), findsOneWidget);
+    // Edit restored bill (+ 50 =) -> updates existing record in place (still 2 bills total, total = 400)
+    await tester.tap(find.text('+'));
+    await tester.tap(find.text('5'));
+    await tester.tap(find.text('0'));
+    await tester.tap(find.text('='));
+    await tester.pumpAndSettle();
+
+    final allAfterEdit = await DatabaseHelper.instance.getAll();
+    expect(allAfterEdit.length, 2);
+    expect(allAfterEdit.any((b) => b.result == '150'), isTrue);
+    expect(allAfterEdit.any((b) => b.result == '100'), isFalse);
     expect(tester.takeException(), isNull);
   });
 
@@ -342,10 +340,7 @@ void main() {
         calc.appendDigit(ch);
       }
     }
-    calc.evaluate();
-    await tester.pump();
-    await calc.save();
-    await calc.selectPaymentType(PaymentType.cash);
+    await calc.evaluate();
     await tester.pumpAndSettle();
 
     // Recent saved results bar must still show '= 210,000'

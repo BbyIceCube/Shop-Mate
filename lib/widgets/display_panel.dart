@@ -1,10 +1,9 @@
-import 'dart:ui' show ImageFilter, lerpDouble;
+import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../models/history_model.dart';
 import '../providers/calculator_provider.dart';
 import '../utils/constants.dart';
 import '../utils/format_number.dart';
@@ -178,7 +177,6 @@ class _DisplayPanelState extends State<DisplayPanel> {
                     )
                   : contentColumn,
             ),
-            _buildPaymentSelectorOverlay(calcProvider, isCompact),
             _buildFeedbackOverlay(calcProvider),
           ],
         );
@@ -411,37 +409,6 @@ class _DisplayPanelState extends State<DisplayPanel> {
     );
   }
 
-  Widget _buildPaymentSelectorOverlay(CalculatorProvider calcProvider, bool isCompact) {
-    return Positioned(
-      top: 6,
-      bottom: 6,
-      left: 10,
-      right: 10,
-      child: Align(
-        alignment: Alignment.bottomRight,
-        child: IgnorePointer(
-          ignoring: !calcProvider.showPaymentTypeSelector,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            switchInCurve: Curves.easeOutBack,
-            switchOutCurve: Curves.easeIn,
-            transitionBuilder: (child, anim) => FadeTransition(
-              opacity: anim,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.92, end: 1.0).animate(anim),
-                alignment: Alignment.bottomRight,
-                child: child,
-              ),
-            ),
-            child: calcProvider.showPaymentTypeSelector
-                ? _buildPaymentTypeSelector(calcProvider, isCompact)
-                : const SizedBox.shrink(key: ValueKey('no_payment_selector')),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildFeedbackOverlay(CalculatorProvider calcProvider) {
     return Positioned.fill(
       child: IgnorePointer(
@@ -627,180 +594,6 @@ class _DisplayPanelState extends State<DisplayPanel> {
             fontWeight: FontWeight.w800,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPaymentTypeSelector(CalculatorProvider calcProvider, bool isCompact) {
-    final selected = calcProvider.selectedPaymentType;
-    final activeColor = PaymentType.color(selected);
-
-    return TapRegion(
-      onTapOutside: (_) => calcProvider.dismissPaymentTypeSelector(),
-      child: ConstrainedBox(
-        key: const Key('payment_type_selector'),
-        constraints: const BoxConstraints(maxWidth: 196),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.shadowColor,
-                blurRadius: 18,
-                offset: const Offset(0, 8),
-              ),
-              BoxShadow(
-                color: activeColor.withAlpha(28),
-                blurRadius: 14,
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-              child: Material(
-                color: Colors.transparent,
-                child: Container(
-                  padding: EdgeInsets.all(isCompact ? 7 : 8),
-                  decoration: BoxDecoration(
-                    gradient: AppColors.floatingPanelGradient,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: AppColors.floatingBorder,
-                      width: 1.0,
-                    ),
-                  ),
-                  child: SingleChildScrollView(
-                    physics: const ClampingScrollPhysics(),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              calcProvider.isEditing
-                                  ? Icons.receipt_long_rounded
-                                  : Icons.payments_outlined,
-                              size: 13,
-                              color: activeColor,
-                            ),
-                            const SizedBox(width: 5),
-                            Expanded(
-                              child: Text(
-                                'Select Payment',
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: AppColors.textExpression,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.2,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: isCompact ? 5 : 6),
-                        Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface.withAlpha(220),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (int i = 0; i < PaymentType.all.length; i++) ...[
-                                if (i > 0) SizedBox(height: isCompact ? 3 : 4),
-                                _buildVerticalPaymentOption(
-                                  calcProvider: calcProvider,
-                                  type: PaymentType.all[i],
-                                  isSelected: selected == PaymentType.all[i],
-                                  isCompact: isCompact,
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildVerticalPaymentOption({
-    required CalculatorProvider calcProvider,
-    required String type,
-    required bool isSelected,
-    required bool isCompact,
-  }) {
-    final color = PaymentType.color(type);
-    final label = PaymentType.label(type);
-    final icon = PaymentType.icon(type);
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => calcProvider.selectPaymentType(type),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        curve: Curves.easeOutCubic,
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: isCompact ? 7 : 9,
-        ),
-        decoration: BoxDecoration(
-          gradient: isSelected
-              ? LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    color.withAlpha(64),
-                    color.withAlpha(32),
-                  ],
-                )
-              : null,
-          borderRadius: BorderRadius.circular(9),
-          border: Border.all(
-            color: isSelected ? color.withAlpha(190) : Colors.transparent,
-            width: 1.1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              size: isCompact ? 15 : 17,
-              color: isSelected ? color : AppColors.textMuted,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: isSelected ? AppColors.textResult : AppColors.textExpression,
-                  fontSize: isCompact ? 12.5 : 13.5,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                ),
-              ),
-            ),
-            if (isSelected)
-              Icon(
-                Icons.check_rounded,
-                size: 15,
-                color: color,
-              ),
-          ],
         ),
       ),
     );
