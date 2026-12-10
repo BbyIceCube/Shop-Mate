@@ -315,7 +315,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
                 keyboardType: TextInputType.none,
                 inputFormatters: [
                   _CalculatorKeyFormatter(
-                    allowedPattern: RegExp(r'[0-9.+\-×÷]'),
+                    allowedPattern: RegExp(r'[0-9.+\-×÷%]'),
                     normalizeOperators: true,
                     onInvalidKey: (badChar) =>
                         calcProvider.showWarning("Invalid key: '$badChar'"),

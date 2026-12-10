@@ -103,6 +103,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       calc.appendOperator('÷');
       return KeyEventResult.handled;
     }
+    if (ch == '%') {
+      calc.appendPercentage();
+      return KeyEventResult.handled;
+    }
     if (ch == '=') {
       calc.evaluate();
       return KeyEventResult.handled;
@@ -416,7 +420,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       ),
       child: Column(
         children: [
-          // Row 1: M+, M-, DEL (2x width)
+          // Row 1: M+, M-, %, DEL
           Expanded(
             flex: 1,
             child: Row(
@@ -434,8 +438,15 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   onTap: () => calc.memorySubtract(),
                 ),
                 CalculatorButton(
+                  label: "%",
+                  backgroundColor: AppColors.actionKey,
+                  textColor: AppColors.actionKeyText,
+                  fontSize: 22,
+                  onTap: () => calc.appendPercentage(),
+                ),
+                CalculatorButton(
+                  key: const Key('del_button'),
                   label: "DEL",
-                  flex: 2,
                   backgroundColor: AppColors.actionKey,
                   textColor: AppColors.actionKeyText,
                   onTap: () => calc.deleteLast(),

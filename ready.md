@@ -219,9 +219,9 @@ The entire screen is a single `Column` with no scrolling. Everything is visible 
 ║                                                  ║
 ╠══════════════════════════════════════════════════╣
 ║                                                  ║
-║  ┌────┐  ┌────┐  ┌─────────────┐  ┌────┐        ║
-║  │ M+ │  │ M- │  │     DEL     │  │ ...│        ║ ← Row 1: M+, M-, wide DEL (2 cols)
-║  └────┘  └────┘  └─────────────┘  └────┘        ║
+║  ┌────┐  ┌────┐  ┌────┐  ┌────┐                 ║
+║  │ M+ │  │ M- │  │ %  │  │DEL │                 ║ ← Row 1: M+, M-, %, DEL
+║  └────┘  └────┘  └────┘  └────┘                 ║
 ║                                                  ║
 ║  ┌────┐  ┌────┐  ┌────┐  ┌────┐                 ║
 ║  │ C  │  │  ÷ │  │  × │  │  - │                 ║ ← Row 2: clear + operators
@@ -249,7 +249,7 @@ The entire screen is a single `Column` with no scrolling. Everything is visible 
 
 1. **`=` spans two rows.** It's the most pressed button on a bill calculator. A tall target means the shopkeeper's thumb hits it without looking. This is how every serious Casio shop calculator works.
 
-2. **Top utility row (`M+`, `M-`, `DEL`).** Removing `SAVE` lets `DEL` span 2 columns cleanly at the top-right, giving a large target while `=` handles both evaluation and auto-saving valid bills.
+2. **Top utility row (`M+`, `M-`, `%`, `DEL`).** Places `%` directly above `÷` for quick discounts/tax math and moves `DEL` to the top-right slot above `×`, while `=` handles both evaluation and auto-saving valid bills.
 
 3. **Row 2 groups `AC` / `C` with operators** because clearing is a mid-calculation action separated cleanly from digits.
 

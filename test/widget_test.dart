@@ -27,7 +27,22 @@ void main() {
     expect(find.text('Shop Mate'), findsOneWidget);
     expect(find.text('='), findsOneWidget);
     expect(find.text('SAVE'), findsNothing);
+    expect(find.text('%'), findsOneWidget);
     expect(find.text('DEL'), findsOneWidget);
+    expect(find.byKey(const Key('del_button')), findsOneWidget);
+    // '%' sits directly above '÷' and 'DEL' sits to the right of '%'
+    expect(
+      tester.getCenter(find.text('%')).dx,
+      closeTo(tester.getCenter(find.text('÷')).dx, 2.0),
+    );
+    expect(
+      tester.getCenter(find.text('%')).dy,
+      lessThan(tester.getCenter(find.text('÷')).dy),
+    );
+    expect(
+      tester.getCenter(find.byKey(const Key('del_button'))).dx,
+      greaterThan(tester.getCenter(find.text('%')).dx),
+    );
 
     // Tap '1', '2', '5', '+', '3', '00'
     await tester.tap(find.text('1'));
@@ -73,11 +88,11 @@ void main() {
     await tester.pump();
     expect(find.text('Change: 75'), findsOneWidget);
 
-    await tester.tap(find.text('DEL'));
+    await tester.tap(find.byKey(const Key('del_button')));
     await tester.pump();
-    await tester.tap(find.text('DEL'));
+    await tester.tap(find.byKey(const Key('del_button')));
     await tester.pump();
-    await tester.tap(find.text('DEL'));
+    await tester.tap(find.byKey(const Key('del_button')));
     await tester.pump();
     await tester.tap(find.text('3'));
     await tester.pump();
@@ -227,7 +242,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('SAVE'), findsNothing);
+    expect(find.text('%'), findsOneWidget);
     expect(find.text('DEL'), findsOneWidget);
+    expect(find.byKey(const Key('del_button')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -343,8 +360,9 @@ void main() {
     await calc.evaluate();
     await tester.pumpAndSettle();
 
-    // Recent saved results bar must still show '= 210,000'
+    // Recent saved results bar must still show '= 210,000' without recall arrow icon
     expect(find.text('= 210,000'), findsOneWidget);
+    expect(find.byIcon(Icons.replay_rounded), findsNothing);
 
     await tester.pump(const Duration(seconds: 3));
     await tester.tap(find.byIcon(Icons.history_rounded));
@@ -388,6 +406,88 @@ void main() {
     expect(theme.isLightMode, isFalse);
     expect(AppColors.isLightMode, isFalse);
     expect(Theme.of(screenContext).brightness, Brightness.dark);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Saved results bar shows 3 lines and scrolls when more than 3 bills exist',
+      (WidgetTester tester) async {
+    await DatabaseHelper.instance.deleteAll();
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
+
+    final screenContext = tester.element(find.byType(CalculatorScreen));
+    final calc = Provider.of<CalculatorProvider>(screenContext, listen: false);
+    calc.allClear();
+    await tester.pump();
+
+    for (final expr in ['11+1', '22+2', '33+3', '44+4', '55+5']) {
+      for (final ch in expr.split('')) {
+        if (ch == '+') {
+          calc.appendOperator('+');
+        } else {
+          calc.appendDigit(ch);
+        }
+      }
+      await calc.evaluate();
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    expect(calc.recentSaved.length, 5);
+    final viewportFinder = find.byKey(const Key('saved_results_viewport'));
+    final scrollViewFinder = find.byKey(const Key('saved_results_scroll'));
+    expect(viewportFinder, findsOneWidget);
+    expect(scrollViewFinder, findsOneWidget);
+
+    final scrollWidget = tester.widget<SingleChildScrollView>(scrollViewFinder);
+    final controller = scrollWidget.controller!;
+    expect(controller.position.maxScrollExtent, greaterThan(0));
+
+    // Latest 3 are visible with newest ('= 60') at the bottom: 36 -> 48 -> 60
+    expect(
+      tester.getTopLeft(find.text('= 36')).dy,
+      lessThan(tester.getTopLeft(find.text('= 48')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('= 48')).dy,
+      lessThan(tester.getTopLeft(find.text('= 60')).dy),
+    );
+
+    // Oldest bill ('= 12') sits above the 3-line viewport until scrolled up
+    final viewportTop = tester.getTopLeft(viewportFinder).dy;
+    expect(tester.getBottomLeft(find.text('= 12')).dy, lessThanOrEqualTo(viewportTop + 1));
+
+    await tester.drag(scrollViewFinder, const Offset(0, 120));
+    await tester.pumpAndSettle();
+    expect(controller.offset, greaterThan(0));
+    expect(tester.getTopLeft(find.text('= 12')).dy, greaterThanOrEqualTo(viewportTop - 1));
+
+    await tester.tap(find.text('= 12'));
+    await tester.pumpAndSettle();
+    expect(calc.expression, '11+1');
+    expect(calc.result, '12');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Percentage button evaluates discount/ratio and auto-saves on =',
+      (WidgetTester tester) async {
+    await DatabaseHelper.instance.deleteAll();
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
+
+    final calc = tester.element(find.byType(CalculatorScreen)).read<CalculatorProvider>();
+    calc.allClear();
+    await tester.pump();
+
+    // 1000 - 10% = 900
+    for (final label in ['1', '0', '00', '-', '1', '0', '%', '=']) {
+      await tester.tap(label == '0' ? find.text('0').last : find.text(label));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+    expect(calc.expression, '1000-10%');
+    expect(calc.result, '900');
+    expect(calc.recentSaved.first.result, '900');
     expect(tester.takeException(), isNull);
   });
 }

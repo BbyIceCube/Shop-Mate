@@ -52,5 +52,14 @@ void main() {
       expect(CalculatorEngine.evaluate('12.5 × 4'), '50');
       expect(CalculatorEngine.evaluate('9999 × 9999'), '99,980,001');
     });
+
+    test('handles percentage, discount, and tax calculations', () {
+      expect(CalculatorEngine.evaluate('50%'), '0.5');
+      expect(CalculatorEngine.evaluate('200 × 15%'), '30');
+      expect(CalculatorEngine.evaluate('200 ÷ 50%'), '400');
+      expect(CalculatorEngine.evaluate('1000 - 10%'), '900');
+      expect(CalculatorEngine.evaluate('1000 + 5%'), '1,050');
+      expect(CalculatorEngine.evaluate('200 ÷ 0%'), 'Cannot divide by zero');
+    });
   });
 }

@@ -23,8 +23,6 @@ class AppColors {
   // Secondary chip / icon-button surfaces
   static Color get headerChipSurface =>
       isLightMode ? const Color(0xFFEDF0F7) : const Color(0xFF252834);
-  static Color get savedChipSurface =>
-      isLightMode ? const Color(0xFFF3F5FA) : const Color(0xFF21242E);
 
   // Brand / Semantic accents
   static const Color brand = Color(0xFFFF9F0A);

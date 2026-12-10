@@ -7,7 +7,7 @@ An offline-first Flutter calculator and unit converter built for shopkeepers, re
 ## Core Features & Functions
 
 ### 1. Shopkeeper Calculator
-- **Arithmetic & Live Preview:** Evaluates multi-term expressions (`+`, `-`, `×`, `÷`) with standard operator precedence, decimal support, `00` fast-entry key, negative numbers, and division-by-zero protection.
+- **Arithmetic & Live Preview:** Evaluates multi-term expressions (`+`, `-`, `×`, `÷`, `%`) with standard operator precedence, shop discount/tax percentage math (`1000 - 10%`), decimal support, `00` fast-entry key, negative numbers, and division-by-zero protection.
 - **Editable Expression & Result Fields:** Tap anywhere inside the expression or result line to position the cursor and edit with on-screen keys or a physical keyboard. The active field smoothly animates to the large bold font.
 - **Auto-Save on `=`:** Pressing `=` (on-screen button or physical `Enter` / `=`) evaluates the expression and automatically saves valid bills to local storage (skipping empty inputs, error states, and `M+` edit mode).
 - **Paid & Change Calculation:** After evaluating a bill, tap **Paid** to enter the amount received and see live **Change** or **Short** amounts; pressing `=` again saves the Paid/Change figures to the bill.

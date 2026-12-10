@@ -73,10 +73,10 @@ class CalculatorProvider extends ChangeNotifier {
     loadRecentSaved();
   }
 
-  /// Loads the 3 most recently saved calculations from SQLite.
+  /// Loads up to 50 most recently saved calculations from SQLite.
   Future<void> loadRecentSaved() async {
     try {
-      _recentSaved = await _dbHelper.getRecent(3);
+      _recentSaved = await _dbHelper.getRecent(50);
       notifyListeners();
     } catch (e) {
       debugPrint('Error loading recent calculations: $e');
@@ -149,7 +149,7 @@ class CalculatorProvider extends ChangeNotifier {
   /// Updates the expression directly from text field input, rejecting invalid keys with a warning.
   void updateExpression(String newExpr) {
     final normalized = newExpr.replaceAll('*', '×').replaceAll('/', '÷');
-    final sanitized = normalized.replaceAll(RegExp(r'[^0-9.+\-×÷]'), '');
+    final sanitized = normalized.replaceAll(RegExp(r'[^0-9.+\-×÷%]'), '');
     if (sanitized != normalized) {
       showWarning("Invalid key");
     }
@@ -201,14 +201,19 @@ class CalculatorProvider extends ChangeNotifier {
 
     if (_cursorOffset != null && _cursorOffset! < _expression.length) {
       final pos = _cursorOffset!.clamp(0, _expression.length);
-      _expression = _expression.substring(0, pos) + digit + _expression.substring(pos);
-      _cursorOffset = pos + digit.length;
+      final insertStr = (pos > 0 && _expression[pos - 1] == '%')
+          ? '×${digit == '00' ? '0' : digit}'
+          : digit;
+      _expression = _expression.substring(0, pos) + insertStr + _expression.substring(pos);
+      _cursorOffset = pos + insertStr.length;
       _updateLiveResult();
       notifyListeners();
       return;
     }
 
-    if (digit == '00') {
+    if (_expression.endsWith('%')) {
+      _expression += digit == '00' ? '×0' : '×$digit';
+    } else if (digit == '00') {
       if (_expression.isEmpty || _isLastCharOperator()) {
         _expression += '0';
       } else {
@@ -268,7 +273,9 @@ class CalculatorProvider extends ChangeNotifier {
       return; // Already has decimal in current number token
     }
 
-    if (_expression.isEmpty || _isLastCharOperator()) {
+    if (_expression.endsWith('%')) {
+      _expression += '×0.';
+    } else if (_expression.isEmpty || _isLastCharOperator()) {
       _expression += '0.';
     } else {
       _expression += '.';
@@ -327,6 +334,60 @@ class CalculatorProvider extends ChangeNotifier {
       _expression = _expression.substring(0, _expression.length - 1) + op;
     } else {
       _expression += op;
+    }
+    _cursorOffset = _expression.length;
+
+    _updateLiveResult();
+    notifyListeners();
+  }
+
+  /// Appends percentage ('%') to the current number token for discount, tax, or ratio math.
+  void appendPercentage() {
+    if (_isPaidFocused) return;
+
+    if (_hasEvaluated) {
+      final numStr = _result.replaceAll(',', '');
+      if (double.tryParse(numStr) != null) {
+        _expression = numStr;
+      }
+      _paidInput = "";
+      _hasEvaluated = false;
+      _lastSavedKey = null;
+      _cursorOffset = null;
+    }
+
+    if (_cursorOffset != null && _cursorOffset! < _expression.length) {
+      final pos = _cursorOffset!.clamp(0, _expression.length);
+      if (pos == 0) {
+        showWarning("Enter a number first");
+        return;
+      }
+      final prev = _expression[pos - 1];
+      if (prev == '+' || prev == '-' || prev == '×' || prev == '÷') {
+        showWarning("Enter a number first");
+        return;
+      }
+      if (prev == '%') return;
+      var prefix = _expression.substring(0, pos);
+      if (prev == '.') {
+        prefix = prefix.substring(0, prefix.length - 1);
+      }
+      _expression = '$prefix%${_expression.substring(pos)}';
+      _cursorOffset = prefix.length + 1;
+      _updateLiveResult();
+      notifyListeners();
+      return;
+    }
+
+    if (_expression.isEmpty || _expression == '-' || _isLastCharOperator()) {
+      showWarning("Enter a number first");
+      return;
+    }
+    if (_expression.endsWith('%')) return;
+    if (_expression.endsWith('.')) {
+      _expression = '${_expression.substring(0, _expression.length - 1)}%';
+    } else {
+      _expression += '%';
     }
     _cursorOffset = _expression.length;
 

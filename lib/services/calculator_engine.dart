@@ -79,6 +79,11 @@ class CalculatorEngine {
         }
         tokens.add(char);
       } else {
+        if (currentNumber.toString().endsWith('%') && char != '%') {
+          tokens.add(currentNumber.toString());
+          tokens.add('×');
+          currentNumber.clear();
+        }
         currentNumber.write(char);
       }
     }
@@ -92,6 +97,21 @@ class CalculatorEngine {
 
   static bool _isOperator(String token) {
     return token == '+' || token == '-' || token == '×' || token == '÷';
+  }
+
+  static double _parseOperand(String token) {
+    if (token.endsWith('%')) {
+      final base = double.tryParse(token.substring(0, token.length - 1));
+      if (base == null) {
+        throw UnsupportedError("Invalid expression");
+      }
+      return base / 100.0;
+    }
+    final value = double.tryParse(token);
+    if (value == null) {
+      throw UnsupportedError("Invalid expression");
+    }
+    return value;
   }
 
   /// Evaluates token list respecting standard precedence (×, ÷ before +, -).
@@ -109,8 +129,8 @@ class CalculatorEngine {
           throw UnsupportedError("Invalid expression");
         }
 
-        final double left = double.tryParse(pass1.removeLast()) ?? 0.0;
-        final double right = double.tryParse(tokens[i + 1]) ?? 0.0;
+        final double left = _parseOperand(pass1.removeLast());
+        final double right = _parseOperand(tokens[i + 1]);
 
         if (token == '÷') {
           if (right == 0.0) {
@@ -129,14 +149,24 @@ class CalculatorEngine {
 
     // Second pass: Handle addition (+) and subtraction (-) left to right
     if (pass1.isEmpty) return 0.0;
-    double result = double.tryParse(pass1[0]) ?? 0.0;
+    double result = _parseOperand(pass1[0]);
 
     int j = 1;
     while (j < pass1.length) {
       final op = pass1[j];
       if (j + 1 >= pass1.length) break;
 
-      final double nextVal = double.tryParse(pass1[j + 1]) ?? 0.0;
+      final rawNext = pass1[j + 1];
+      final double nextVal;
+      if (rawNext.endsWith('%')) {
+        final pct = double.tryParse(rawNext.substring(0, rawNext.length - 1));
+        if (pct == null) {
+          throw UnsupportedError("Invalid expression");
+        }
+        nextVal = result * (pct / 100.0);
+      } else {
+        nextVal = _parseOperand(rawNext);
+      }
 
       if (op == '+') {
         result += nextVal;
