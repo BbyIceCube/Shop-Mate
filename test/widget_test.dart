@@ -7,8 +7,12 @@ import 'package:shop_calculator/main.dart';
 import 'package:shop_calculator/providers/calculator_provider.dart';
 import 'package:shop_calculator/providers/theme_provider.dart';
 import 'package:shop_calculator/screens/calculator_screen.dart';
+import 'package:shop_calculator/screens/converter_detail_screen.dart';
 import 'package:shop_calculator/screens/history_screen.dart';
+import 'package:shop_calculator/utils/app_strings.dart';
 import 'package:shop_calculator/utils/constants.dart';
+import 'package:shop_calculator/widgets/calculator_button.dart';
+import 'package:shop_calculator/widgets/display_panel.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -30,6 +34,11 @@ void main() {
     expect(find.text('%'), findsOneWidget);
     expect(find.text('DEL'), findsOneWidget);
     expect(find.byKey(const Key('del_button')), findsOneWidget);
+    // M: memory pill sits on the left side under the date/time, to the left of Saved Results
+    expect(
+      tester.getTopLeft(find.textContaining('M:')).dx,
+      lessThan(tester.getTopLeft(find.text('Saved Results')).dx),
+    );
     // '%' sits directly above '÷' and 'DEL' sits to the right of '%'
     expect(
       tester.getCenter(find.text('%')).dx,
@@ -245,6 +254,11 @@ void main() {
     expect(find.text('%'), findsOneWidget);
     expect(find.text('DEL'), findsOneWidget);
     expect(find.byKey(const Key('del_button')), findsOneWidget);
+    // M: memory pill sits on the left side under the date/time, to the left of Saved Results
+    expect(
+      tester.getTopLeft(find.textContaining('M:')).dx,
+      lessThan(tester.getTopLeft(find.text('Saved Results')).dx),
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -375,7 +389,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Drawer includes Light Theme button above footer and toggles theme mode',
+  testWidgets('Drawer includes Settings button above footer and toggles Theme inside Settings',
       (WidgetTester tester) async {
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
@@ -385,31 +399,106 @@ void main() {
     await tester.tap(find.byIcon(Icons.menu_rounded));
     await tester.pumpAndSettle();
 
-    final toggleFinder = find.byKey(const Key('drawer_theme_toggle'));
-    final footerFinder = find.textContaining('Group Info');
-    expect(toggleFinder, findsOneWidget);
-    expect(footerFinder, findsOneWidget);
-    expect(tester.getBottomLeft(toggleFinder).dy, lessThan(tester.getTopLeft(footerFinder).dy));
+    expect(find.byKey(const Key('drawer_theme_toggle')), findsNothing);
+    expect(find.text('Light Theme'), findsNothing);
 
-    await tester.tap(toggleFinder);
+    final settingsTileFinder = find.byKey(const Key('drawer_settings_tile'));
+    final footerFinder = find.textContaining('Group Info');
+    expect(settingsTileFinder, findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
+    expect(footerFinder, findsOneWidget);
+    expect(tester.getBottomLeft(settingsTileFinder).dy, lessThan(tester.getTopLeft(footerFinder).dy));
+
+    await tester.tap(settingsTileFinder);
     await tester.pumpAndSettle();
 
-    final screenContext = tester.element(find.byType(CalculatorScreen));
-    final theme = Provider.of<ThemeProvider>(screenContext, listen: false);
+    expect(find.text('Theme'), findsOneWidget);
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('Eng'), findsOneWidget);
+    expect(find.text('မြန်မာ'), findsOneWidget);
+    final langToggleFinder = find.byKey(const Key('settings_language_toggle'));
+    final langThumbFinder = find.byKey(const Key('settings_language_thumb'));
+    expect(langToggleFinder, findsOneWidget);
+    expect(tester.getCenter(langThumbFinder).dx, lessThan(tester.getCenter(langToggleFinder).dx));
+    await tester.tap(langToggleFinder);
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(langThumbFinder).dx, greaterThan(tester.getCenter(langToggleFinder).dx));
+
+    final settingsToggleFinder = find.byKey(const Key('settings_theme_toggle'));
+    final thumbFinder = find.byKey(const Key('settings_theme_thumb'));
+    expect(settingsToggleFinder, findsOneWidget);
+    expect(thumbFinder, findsOneWidget);
+
+    // Dark theme (default): round thumb sits on the right side of the pill switch
+    expect(
+      tester.getCenter(thumbFinder).dx,
+      greaterThan(tester.getCenter(settingsToggleFinder).dx),
+    );
+
+    await tester.tap(settingsToggleFinder);
+    await tester.pumpAndSettle();
+
+    final settingsContext = tester.element(find.text('Theme'));
+    final theme = Provider.of<ThemeProvider>(settingsContext, listen: false);
     expect(theme.isLightMode, isTrue);
     expect(AppColors.isLightMode, isTrue);
-    expect(Theme.of(screenContext).brightness, Brightness.light);
+    expect(Theme.of(settingsContext).brightness, Brightness.light);
+    // Light theme: round thumb sits on the left side of the pill switch
+    expect(
+      tester.getCenter(thumbFinder).dx,
+      lessThan(tester.getCenter(settingsToggleFinder).dx),
+    );
 
-    // Toggle back to dark mode cleanly
-    await tester.tap(toggleFinder);
+    // Return to CalculatorScreen in Light theme and verify keypad buttons have crisp visible borders
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.pumpAndSettle();
+    final key7Container = tester
+        .widgetList<AnimatedContainer>(
+          find.descendant(
+            of: find.widgetWithText(CalculatorButton, '7'),
+            matching: find.byType(AnimatedContainer),
+          ),
+        )
+        .first;
+    final key7Border = (key7Container.decoration as BoxDecoration).border! as Border;
+    expect(key7Border.top.width, 1.25);
+    expect(key7Border.top.color, AppColors.keypadKeyBorder);
+
+    // Open Settings again and toggle back to dark mode cleanly (thumb returns to the right)
+    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('drawer_settings_tile')));
+    await tester.pumpAndSettle();
+    await tester.tap(settingsToggleFinder);
     await tester.pumpAndSettle();
     expect(theme.isLightMode, isFalse);
     expect(AppColors.isLightMode, isFalse);
-    expect(Theme.of(screenContext).brightness, Brightness.dark);
+    expect(Theme.of(tester.element(find.text('Theme'))).brightness, Brightness.dark);
+    expect(
+      tester.getCenter(thumbFinder).dx,
+      greaterThan(tester.getCenter(settingsToggleFinder).dx),
+    );
+
+    // Return to CalculatorScreen and verify DisplayPanel switched back to dark gradient (not white)
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.pumpAndSettle();
+    final displayContainer = tester
+        .widgetList<Container>(
+          find.descendant(
+            of: find.byType(DisplayPanel),
+            matching: find.byType(Container),
+          ),
+        )
+        .firstWhere((c) {
+      final d = c.decoration;
+      return d is BoxDecoration && d.gradient is LinearGradient;
+    });
+    final gradient = (displayContainer.decoration as BoxDecoration).gradient as LinearGradient;
+    expect(gradient.colors, const [Color(0xFF1D202A), Color(0xFF12141A)]);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Saved results bar shows 3 lines and scrolls when more than 3 bills exist',
+  testWidgets('Saved results bar fills space above expression and scrolls older bills above',
       (WidgetTester tester) async {
     await DatabaseHelper.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
@@ -420,7 +509,7 @@ void main() {
     calc.allClear();
     await tester.pump();
 
-    for (final expr in ['11+1', '22+2', '33+3', '44+4', '55+5']) {
+    for (final expr in ['11+1', '22+2', '33+3', '44+4', '55+5', '66+6', '77+7', '88+8']) {
       for (final ch in expr.split('')) {
         if (ch == '+') {
           calc.appendOperator('+');
@@ -433,31 +522,36 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    expect(calc.recentSaved.length, 5);
+    expect(calc.recentSaved.length, 8);
     final viewportFinder = find.byKey(const Key('saved_results_viewport'));
     final scrollViewFinder = find.byKey(const Key('saved_results_scroll'));
     expect(viewportFinder, findsOneWidget);
     expect(scrollViewFinder, findsOneWidget);
+    expect(find.byKey(const Key('display_section_divider')), findsNothing);
+    expect(
+      tester.getBottomLeft(viewportFinder).dy,
+      lessThan(tester.getTopLeft(find.byType(TextField).first).dy),
+    );
 
     final scrollWidget = tester.widget<SingleChildScrollView>(scrollViewFinder);
     final controller = scrollWidget.controller!;
     expect(controller.position.maxScrollExtent, greaterThan(0));
 
-    // Latest 3 are visible with newest ('= 60') at the bottom: 36 -> 48 -> 60
+    // Latest bills stack chronologically with newest ('= 96') at the bottom
     expect(
-      tester.getTopLeft(find.text('= 36')).dy,
-      lessThan(tester.getTopLeft(find.text('= 48')).dy),
+      tester.getTopLeft(find.text('= 72')).dy,
+      lessThan(tester.getTopLeft(find.text('= 84')).dy),
     );
     expect(
-      tester.getTopLeft(find.text('= 48')).dy,
-      lessThan(tester.getTopLeft(find.text('= 60')).dy),
+      tester.getTopLeft(find.text('= 84')).dy,
+      lessThan(tester.getTopLeft(find.text('= 96')).dy),
     );
 
-    // Oldest bill ('= 12') sits above the 3-line viewport until scrolled up
+    // Oldest bill ('= 12') sits above the viewport until scrolled up
     final viewportTop = tester.getTopLeft(viewportFinder).dy;
     expect(tester.getBottomLeft(find.text('= 12')).dy, lessThanOrEqualTo(viewportTop + 1));
 
-    await tester.drag(scrollViewFinder, const Offset(0, 120));
+    await tester.drag(scrollViewFinder, const Offset(0, 220));
     await tester.pumpAndSettle();
     expect(controller.offset, greaterThan(0));
     expect(tester.getTopLeft(find.text('= 12')).dy, greaterThanOrEqualTo(viewportTop - 1));
@@ -488,6 +582,126 @@ void main() {
     expect(calc.expression, '1000-10%');
     expect(calc.result, '900');
     expect(calc.recentSaved.first.result, '900');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Language toggle switches calculator, history, and unit converter labels to Myanmar',
+      (WidgetTester tester) async {
+    await DatabaseHelper.instance.deleteAll();
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
+
+    expect(AppStrings.isMyanmar, isFalse);
+
+    // Open Settings and toggle Language to မြန်မာ
+    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('drawer_settings_tile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings_language_toggle')));
+    await tester.pumpAndSettle();
+    expect(AppStrings.isMyanmar, isTrue);
+
+    // Back to CalculatorScreen -> check Saved Results, View History tooltip, Paid
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('နောက်ဆုံးမှတ်တမ်း'), findsOneWidget);
+    expect(find.byTooltip('မှတ်တမ်းကြည့်ရန်'), findsOneWidget);
+
+    await tester.tap(find.text('1'));
+    await tester.tap(find.text('00'));
+    await tester.tap(find.text('='));
+    await tester.pumpAndSettle();
+    expect(find.text('ပေးငွေ'), findsOneWidget);
+
+    // Open Sale History -> verify Myanmar titles, Today, Total, sales, Clear All, Delete record
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('အရောင်းမှတ်တမ်း'), findsOneWidget);
+    expect(find.byTooltip('မှတ်တမ်းအကုန်ဖျက်ရန်'), findsOneWidget);
+    expect(find.textContaining('ယနေ့'), findsOneWidget);
+    expect(find.text('1 အရောင်း'), findsOneWidget);
+    expect(find.text('စုစုပေါင်း: 100'), findsOneWidget);
+
+    await tester.tap(find.text('1 အရောင်း'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 အရောင်း'), findsOneWidget);
+    expect(find.text('စုစုပေါင်း: 100'), findsOneWidget);
+    expect(find.byTooltip('မှတ်တမ်းဖျက်ရန်'), findsOneWidget);
+
+    // Return to main screen and open Unit Converter -> verify Myanmar categories & units
+    Navigator.of(tester.element(find.text('1 အရောင်း'))).popUntil((r) => r.isFirst);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unit converter'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('အမျိုးအစားများ'), findsOneWidget);
+    expect(find.text('အလေးချိန်'), findsOneWidget);
+    expect(find.text('ငွေကြေး'), findsOneWidget);
+    expect(find.text('ထုထည်'), findsOneWidget);
+    expect(find.text('အတိုင်းအတာ'), findsOneWidget);
+    expect(find.text('တခြား'), findsOneWidget);
+
+    // Open Weight converter -> verify all 8 weight units in Myanmar
+    await tester.tap(find.text('အလေးချိန်'));
+    await tester.pumpAndSettle();
+    final detailScrollable = find
+        .descendant(
+          of: find.byType(ConverterDetailScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (final unitLabel in [
+      'မီလီဂရမ်',
+      'ဂရမ်',
+      'ကီလိုဂရမ်',
+      'တန်',
+      'အောင်စ',
+      'ပေါင်',
+      'ကျပ်သား',
+      'ပိဿာ',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(unitLabel),
+        180,
+        scrollable: detailScrollable,
+      );
+      expect(find.text(unitLabel), findsOneWidget);
+    }
+
+    // Open Length converter -> verify Inch, Foot, Yard, Mile in Myanmar
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('အတိုင်းအတာ'));
+    await tester.pumpAndSettle();
+    final lengthScrollable = find
+        .descendant(
+          of: find.byType(ConverterDetailScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (final lengthLabel in ['လက်မ', 'ပေ', 'ကိုက်', 'မိုင်']) {
+      await tester.scrollUntilVisible(
+        find.text(lengthLabel),
+        180,
+        scrollable: lengthScrollable,
+      );
+      expect(find.text(lengthLabel), findsOneWidget);
+    }
+
+    // Switch back to Eng cleanly
+    Navigator.of(tester.element(find.text('အတိုင်းအတာ'))).popUntil((r) => r.isFirst);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('drawer_settings_tile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('settings_language_toggle')));
+    await tester.pumpAndSettle();
+    expect(AppStrings.isMyanmar, isFalse);
     expect(tester.takeException(), isNull);
   });
 }

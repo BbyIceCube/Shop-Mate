@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import '../models/history_model.dart';
+import '../providers/language_provider.dart';
+import '../utils/app_strings.dart';
 import '../utils/constants.dart';
 
 /// Compact single-line item tile for the calculation history list.
@@ -22,6 +25,7 @@ class HistoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageProvider>();
     final formattedTime = DateFormat('h:mm a').format(item.createdAt);
 
     return Dismissible(
@@ -123,7 +127,7 @@ class HistoryTile extends StatelessWidget {
                     }
                     onDelete();
                   },
-                  tooltip: "Delete record",
+                  tooltip: AppStrings.deleteRecord,
                 ),
               ],
             ),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/unit_model.dart';
+import '../providers/language_provider.dart';
 import '../providers/unit_converter_provider.dart';
+import '../utils/app_strings.dart';
 import '../utils/constants.dart';
 import '../utils/unit_definitions.dart';
 import 'converter_detail_screen.dart';
@@ -71,17 +73,24 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageProvider>();
     final provider = context.watch<UnitConverterProvider>();
     final query = _searchQuery.trim().toLowerCase();
 
     final matchingCategories = UnitDefinitions.categories.where((cat) {
       if (query.isEmpty) return true;
-      if (cat.name.toLowerCase().contains(query) || cat.subtitle.toLowerCase().contains(query)) {
+      final myCatName = AppStrings.myanmarCategoryNameOrNull(cat.id);
+      if (cat.name.toLowerCase().contains(query) ||
+          (myCatName?.toLowerCase().contains(query) ?? false) ||
+          cat.subtitle.toLowerCase().contains(query)) {
         return true;
       }
       final units = UnitDefinitions.standardUnits[cat.id] ?? const [];
       return units.any(
-        (u) => u.name.toLowerCase().contains(query) || u.symbol.toLowerCase().contains(query),
+        (u) =>
+            u.name.toLowerCase().contains(query) ||
+            (AppStrings.myanmarUnitNameOrNull(u.id)?.toLowerCase().contains(query) ?? false) ||
+            u.symbol.toLowerCase().contains(query),
       );
     }).toList();
 
@@ -278,7 +287,7 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
 
                 const SizedBox(height: 16),
                 Text(
-                  'Categories',
+                  AppStrings.categories,
                   style: TextStyle(
                     color: AppColors.textExpression,
                     fontSize: 13,
@@ -323,7 +332,7 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
-                                  'Other',
+                                  AppStrings.other,
                                   style: TextStyle(
                                     color: AppColors.textResult,
                                     fontWeight: FontWeight.bold,
@@ -436,7 +445,7 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              cat.name,
+                              AppStrings.categoryName(cat.id, cat.name),
                               style: TextStyle(
                                 color: AppColors.textResult,
                                 fontWeight: FontWeight.bold,

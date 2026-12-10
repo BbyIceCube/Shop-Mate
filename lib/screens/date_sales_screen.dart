@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../models/history_model.dart';
 import '../providers/calculator_provider.dart';
 import '../providers/history_provider.dart';
+import '../providers/language_provider.dart';
+import '../utils/app_strings.dart';
 import '../utils/constants.dart';
 import '../utils/format_number.dart';
 import '../widgets/history_tile.dart';
@@ -120,6 +122,7 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageProvider>();
     final historyProvider = context.watch<HistoryProvider>();
     final sales = historyProvider.dateSales;
     final totalMinor = _calculateTotalMinor(sales);
@@ -189,7 +192,7 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      "${sales.length} ${sales.length == 1 ? 'sale' : 'sales'}",
+                                      AppStrings.saleCountText(sales.length),
                                       style: TextStyle(
                                         color: AppColors.textExpression,
                                         fontSize: 14,
@@ -202,7 +205,7 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
                                         fit: BoxFit.scaleDown,
                                         alignment: Alignment.centerRight,
                                         child: Text(
-                                          "Total: ${FormatNumber.fromMinorUnits(totalMinor)}",
+                                          "${AppStrings.total}: ${FormatNumber.fromMinorUnits(totalMinor)}",
                                           style: TextStyle(
                                             color: AppColors.saveKey,
                                             fontSize: 16,

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/calculator_provider.dart';
 import 'providers/history_provider.dart';
+import 'providers/language_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/unit_converter_provider.dart';
 import 'screens/calculator_screen.dart';
+import 'utils/app_strings.dart';
 import 'utils/constants.dart';
 
 void main() {
@@ -44,13 +46,15 @@ class ShopCalculatorApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => LanguageProvider()),
         ChangeNotifierProvider(create: (_) => CalculatorProvider()),
         ChangeNotifierProvider(create: (_) => HistoryProvider()),
         ChangeNotifierProvider(create: (_) => UnitConverterProvider()),
       ],
-      child: Consumer<ThemeProvider>(
-        builder: (context, themeProvider, _) {
+      child: Consumer2<ThemeProvider, LanguageProvider>(
+        builder: (context, themeProvider, languageProvider, _) {
           AppColors.isLightMode = themeProvider.isLightMode;
+          AppStrings.isMyanmar = languageProvider.isMyanmar;
           final brightness = themeProvider.isLightMode ? Brightness.light : Brightness.dark;
           return MaterialApp(
             title: 'Shop Mate',

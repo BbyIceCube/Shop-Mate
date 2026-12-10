@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/unit_model.dart';
+import '../providers/language_provider.dart';
 import '../providers/unit_converter_provider.dart';
+import '../utils/app_strings.dart';
 import '../utils/constants.dart';
 import '../utils/unit_definitions.dart';
 
@@ -14,6 +16,7 @@ class CustomUnitsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageProvider>();
     final provider = context.watch<UnitConverterProvider>();
 
     return DefaultTabController(
@@ -197,7 +200,7 @@ class CustomUnitsScreen extends StatelessWidget {
                               style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
                             ),
                             subtitle: Text(
-                              '${cat?.name ?? unit.category} • 1 ${unit.symbol} = ${unit.conversionFactor} ${unit.baseUnit}',
+                              '${cat != null ? AppStrings.categoryName(cat.id, cat.name) : unit.category} • 1 ${unit.symbol} = ${unit.conversionFactor} ${unit.baseUnit}',
                               style: TextStyle(color: AppColors.textExpression, fontSize: 12),
                             ),
                             trailing: IconButton(
@@ -333,7 +336,10 @@ class CustomUnitsScreen extends StatelessWidget {
                       labelStyle: TextStyle(color: AppColors.textMuted),
                     ),
                     items: editableCategories
-                        .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
+                        .map((c) => DropdownMenuItem(
+                              value: c.id,
+                              child: Text(AppStrings.categoryName(c.id, c.name)),
+                            ))
                         .toList(),
                     onChanged: (val) {
                       if (val != null) setDlgState(() => selectedCat = val);

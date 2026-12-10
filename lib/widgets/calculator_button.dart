@@ -46,9 +46,17 @@ class _CalculatorButtonState extends State<CalculatorButton> {
 
   @override
   Widget build(BuildContext context) {
-    final topColor = _shiftLightness(widget.backgroundColor, 0.06);
+    final isLight = AppColors.isLightMode;
+    final hsl = HSLColor.fromColor(widget.backgroundColor);
+    final isVibrant = !isLight && widget.backgroundColor.computeLuminance() > 0.15;
+    final isLightSaturated = isLight && hsl.saturation > 0.45;
+    final topColor = _shiftLightness(widget.backgroundColor, isLight ? 0.02 : 0.06);
     final bottomColor = _shiftLightness(widget.backgroundColor, -0.05);
-    final isVibrant = widget.backgroundColor.computeLuminance() > 0.15;
+    final borderColor = isLight
+        ? (isLightSaturated
+            ? _shiftLightness(widget.backgroundColor, -0.15)
+            : AppColors.keypadKeyBorder)
+        : (isVibrant ? Colors.white.withAlpha(55) : AppColors.highlightBorder);
 
     return Expanded(
       flex: widget.flex,
@@ -68,20 +76,18 @@ class _CalculatorButtonState extends State<CalculatorButton> {
                 colors: _isPressed ? [bottomColor, topColor] : [topColor, bottomColor],
               ),
               border: Border.all(
-                color: isVibrant
-                    ? Colors.white.withAlpha(55)
-                    : AppColors.highlightBorder,
-                width: 1.0,
+                color: borderColor,
+                width: isLight ? 1.25 : 1.0,
               ),
               boxShadow: _isPressed
                   ? const []
                   : [
                       BoxShadow(
-                        color: isVibrant
-                            ? widget.backgroundColor.withAlpha(55)
+                        color: (isVibrant || (isLightSaturated && widget.backgroundColor.computeLuminance() < 0.7))
+                            ? widget.backgroundColor.withAlpha(isLight ? 75 : 55)
                             : AppColors.shadowColorLight,
-                        blurRadius: isVibrant ? 10 : 6,
-                        offset: const Offset(0, 3),
+                        blurRadius: isVibrant ? 10 : (isLight ? 7 : 6),
+                        offset: Offset(0, isLight ? 3 : 3),
                       ),
                     ],
             ),

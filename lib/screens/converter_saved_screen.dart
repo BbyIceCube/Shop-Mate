@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../providers/language_provider.dart';
 import '../providers/unit_converter_provider.dart';
+import '../utils/app_strings.dart';
 import '../utils/constants.dart';
 import '../utils/unit_definitions.dart';
 import 'converter_detail_screen.dart';
@@ -14,6 +16,7 @@ class ConverterSavedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageProvider>();
     final provider = context.watch<UnitConverterProvider>();
 
     return DefaultTabController(
@@ -98,7 +101,7 @@ class ConverterSavedScreen extends StatelessWidget {
                   style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
-                  cat?.name ?? fav.category,
+                  cat != null ? AppStrings.categoryName(cat.id, cat.name) : fav.category,
                   style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                 ),
                 trailing: IconButton(
@@ -161,7 +164,7 @@ class ConverterSavedScreen extends StatelessWidget {
                   ),
                 ),
                 subtitle: Text(
-                  '${cat?.name ?? item.category} • $timeStr',
+                  '${cat != null ? AppStrings.categoryName(cat.id, cat.name) : item.category} • $timeStr',
                   style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                 ),
                 trailing: IconButton(

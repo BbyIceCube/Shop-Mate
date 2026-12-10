@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../models/unit_model.dart';
+import '../providers/language_provider.dart';
 import '../providers/unit_converter_provider.dart';
+import '../utils/app_strings.dart';
 import '../utils/constants.dart';
 import '../utils/unit_definitions.dart';
 import 'custom_units_screen.dart';
@@ -62,7 +64,9 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
             final filtered = units.where((u) {
               if (query.isEmpty) return true;
               final q = query.toLowerCase();
+              final myName = AppStrings.myanmarUnitNameOrNull(u.id);
               return u.name.toLowerCase().contains(q) ||
+                  (myName?.toLowerCase().contains(q) ?? false) ||
                   u.symbol.toLowerCase().contains(q) ||
                   (u.note?.toLowerCase().contains(q) ?? false);
             }).toList();
@@ -137,7 +141,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                               ),
                             ),
                             title: Text(
-                              unit.name,
+                              AppStrings.unitName(unit),
                               style: TextStyle(
                                 color: AppColors.textResult,
                                 fontWeight: FontWeight.w600,
@@ -188,6 +192,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageProvider>();
     final provider = context.watch<UnitConverterProvider>();
     _syncController(provider.inputText);
 
@@ -208,7 +213,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                category.name,
+                AppStrings.categoryName(category.id, category.name),
                 style: TextStyle(
                   color: AppColors.textResult,
                   fontWeight: FontWeight.bold,
@@ -361,7 +366,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              row.unit.name,
+                              AppStrings.unitName(row.unit),
                               style: TextStyle(
                                 color: AppColors.textExpression,
                                 fontSize: 13,
@@ -528,7 +533,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                       children: [
                         Flexible(
                           child: Text(
-                            '${fromUnit.symbol} · ${fromUnit.name}',
+                            '${fromUnit.symbol} · ${AppStrings.unitName(fromUnit)}',
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AppColors.textResult,
@@ -637,7 +642,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                       children: [
                         Flexible(
                           child: Text(
-                            '${toUnit.symbol} · ${toUnit.name}',
+                            '${toUnit.symbol} · ${AppStrings.unitName(toUnit)}',
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AppColors.textResult,

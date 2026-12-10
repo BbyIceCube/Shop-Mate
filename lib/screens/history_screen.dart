@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../models/history_model.dart';
 import '../providers/calculator_provider.dart';
 import '../providers/history_provider.dart';
+import '../providers/language_provider.dart';
+import '../utils/app_strings.dart';
 import '../utils/constants.dart';
 import '../utils/format_number.dart';
 import 'date_sales_screen.dart';
@@ -73,7 +75,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final yesterday = today.subtract(const Duration(days: 1));
 
     if (date.isAtSameMomentAs(today)) {
-      return "Today — ${DateFormat('d MMM yyyy').format(date)}";
+      return "${AppStrings.today} — ${DateFormat('d MMM yyyy').format(date)}";
     } else if (date.isAtSameMomentAs(yesterday)) {
       return "Yesterday — ${DateFormat('d MMM yyyy').format(date)}";
     }
@@ -82,6 +84,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<LanguageProvider>();
     final historyProvider = context.watch<HistoryProvider>();
     final summaries = historyProvider.dailySummaries;
 
@@ -93,7 +96,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         title: Row(
           children: [
             Text(
-              "Sale History",
+              AppStrings.saleHistory,
               style: TextStyle(
                 color: AppColors.textResult,
                 fontWeight: FontWeight.bold,
@@ -129,7 +132,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           if (summaries.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.delete_sweep_rounded, color: AppColors.iosRed),
-              tooltip: "Clear All History",
+              tooltip: AppStrings.clearAllHistory,
               onPressed: () => _confirmClearAll(context, historyProvider),
             ),
         ],
@@ -235,7 +238,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       Row(
                         children: [
                           Text(
-                            "${summary.saleCount} ${summary.saleCount == 1 ? 'sale' : 'sales'}",
+                            AppStrings.saleCountText(summary.saleCount),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -255,7 +258,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                  "Total: ${summary.formattedTotal}",
+                                  "${AppStrings.total}: ${summary.formattedTotal}",
                                   style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w800,

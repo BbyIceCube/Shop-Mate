@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/calculator_provider.dart';
+import '../providers/language_provider.dart';
 import '../providers/theme_provider.dart';
+import '../utils/app_strings.dart';
 import '../utils/constants.dart';
 import '../widgets/calculator_button.dart';
 import '../widgets/display_panel.dart';
 import 'history_screen.dart';
+import 'settings_screen.dart';
 import 'unit_converter_screen.dart';
 
 /// Primary cashier calculator screen designed for rapid continuous bill calculations.
@@ -120,6 +123,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   Widget build(BuildContext context) {
     final calc = context.read<CalculatorProvider>();
     context.watch<ThemeProvider>();
+    context.watch<LanguageProvider>();
 
     return Focus(
       autofocus: true,
@@ -154,7 +158,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              const Expanded(
+                              Expanded(
                                 flex: 5,
                                 child: SingleChildScrollView(
                                   child: DisplayPanel(),
@@ -170,7 +174,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                         )
                       else ...[
                         // 2. Display Card (40% of remaining space below header bar)
-                        const Expanded(
+                        Expanded(
                           flex: 4,
                           child: DisplayPanel(),
                         ),
@@ -197,9 +201,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   }
 
   Widget _buildDrawer(BuildContext context) {
-    final themeProvider = context.watch<ThemeProvider>();
-    final isLight = themeProvider.isLightMode;
-
     return Drawer(
       backgroundColor: AppColors.card,
       child: SafeArea(
@@ -258,47 +259,18 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 "Unit converter",
                 style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w600),
               ),
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  PageRouteBuilder(
-                    pageBuilder: (_, _, _) => const UnitConverterScreen(),
-                    transitionDuration: const Duration(milliseconds: 260),
-                    reverseTransitionDuration: const Duration(milliseconds: 220),
-                    transitionsBuilder: (_, animation, _, child) {
-                      final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-                      return SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0.08, 0),
-                          end: Offset.zero,
-                        ).animate(curved),
-                        child: FadeTransition(opacity: curved, child: child),
-                      );
-                    },
-                  ),
-                );
-              },
+              onTap: () => _openDrawerRoute(context, const UnitConverterScreen()),
             ),
             const Spacer(),
             Divider(height: 1, color: AppColors.border),
             ListTile(
-              key: const Key('drawer_theme_toggle'),
-              leading: Icon(
-                isLight ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                color: AppColors.brand,
-              ),
+              key: const Key('drawer_settings_tile'),
+              leading: const Icon(Icons.settings_rounded, color: AppColors.brand),
               title: Text(
-                "Light Theme",
+                "Settings",
                 style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w600),
               ),
-              trailing: Switch(
-                value: isLight,
-                activeThumbColor: AppColors.brand,
-                activeTrackColor: AppColors.brand.withAlpha(110),
-                onChanged: (_) => themeProvider.toggleTheme(),
-              ),
-              onTap: () => themeProvider.toggleTheme(),
+              onTap: () => _openDrawerRoute(context, const SettingsScreen()),
             ),
             Divider(height: 1, color: AppColors.border),
             Padding(
@@ -322,6 +294,28 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  void _openDrawerRoute(BuildContext context, Widget screen) {
+    Navigator.pop(context);
+    Navigator.push(
+      context,
+      PageRouteBuilder(
+        pageBuilder: (_, _, _) => screen,
+        transitionDuration: const Duration(milliseconds: 240),
+        reverseTransitionDuration: const Duration(milliseconds: 200),
+        transitionsBuilder: (_, animation, _, child) {
+          final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+          return SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.06, 0),
+              end: Offset.zero,
+            ).animate(curved),
+            child: FadeTransition(opacity: curved, child: child),
+          );
+        },
       ),
     );
   }
@@ -386,7 +380,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               onTap: () => _openHistory(context),
               borderRadius: BorderRadius.circular(12),
               child: Tooltip(
-                message: "View History",
+                message: AppStrings.viewHistory,
                 child: Container(
                   padding: const EdgeInsets.all(8.0),
                   decoration: BoxDecoration(

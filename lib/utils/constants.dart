@@ -16,9 +16,9 @@ class AppColors {
   static Color get card =>
       isLightMode ? const Color(0xFFFFFFFF) : const Color(0xFF171920);
   static Color get cardTop =>
-      isLightMode ? const Color(0xFFFFFFFF) : const Color(0xFF1E212B);
+      isLightMode ? const Color(0xFFFAFBFD) : const Color(0xFF1E212B);
   static Color get cardBottom =>
-      isLightMode ? const Color(0xFFF6F8FC) : const Color(0xFF13151B);
+      isLightMode ? const Color(0xFFE7ECF5) : const Color(0xFF13151B);
 
   // Secondary chip / icon-button surfaces
   static Color get headerChipSurface =>
@@ -42,14 +42,14 @@ class AppColors {
 
   // 3. Clear / Delete keys (C, DEL)
   static Color get actionKey =>
-      isLightMode ? const Color(0xFFDCE2EE) : const Color(0xFFB4B8C2);
+      isLightMode ? const Color(0xFFD5DFEE) : const Color(0xFFB4B8C2);
   static const Color actionKeyText = Color(0xFF0A0B0E);
 
   // 4. Memory keys (M+, M-)
   static Color get memoryKey =>
-      isLightMode ? const Color(0xFFF1F4FA) : const Color(0xFF22252E);
+      isLightMode ? const Color(0xFFFFF3DC) : const Color(0xFF22252E);
   static Color get memoryKeyText =>
-      isLightMode ? const Color(0xFFD97706) : const Color(0xFFFF9F0A);
+      isLightMode ? const Color(0xFFB45309) : const Color(0xFFFF9F0A);
 
   // 5. Accent highlights (saved banner, change text, daily totals)
   static Color get saveKey =>
@@ -76,12 +76,14 @@ class AppColors {
   // Card outlines, dividers & shadows
   static Color get border =>
       isLightMode ? const Color(0xFFD5DCE8) : const Color(0xFF2A2E39);
+  static Color get keypadKeyBorder =>
+      isLightMode ? const Color(0xFFB8C4D8) : const Color(0x18FFFFFF);
   static Color get highlightBorder =>
-      isLightMode ? const Color(0xFFE0E6F0) : const Color(0x18FFFFFF);
+      isLightMode ? const Color(0xFFD0D9E8) : const Color(0x18FFFFFF);
   static Color get shadowColor =>
-      isLightMode ? const Color(0x1A0F172A) : Colors.black54;
+      isLightMode ? const Color(0x220F172A) : Colors.black54;
   static Color get shadowColorLight =>
-      isLightMode ? const Color(0x120F172A) : Colors.black38;
+      isLightMode ? const Color(0x1E0F172A) : Colors.black38;
 
   static LinearGradient get cardGradient => LinearGradient(
         begin: Alignment.topLeft,

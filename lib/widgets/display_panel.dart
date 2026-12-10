@@ -5,6 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../providers/calculator_provider.dart';
+import '../providers/language_provider.dart';
+import '../providers/theme_provider.dart';
+import '../utils/app_strings.dart';
 import '../utils/constants.dart';
 import '../utils/format_number.dart';
 import 'saved_results_bar.dart';
@@ -108,38 +111,58 @@ class _DisplayPanelState extends State<DisplayPanel> {
   @override
   Widget build(BuildContext context) {
     final calcProvider = context.watch<CalculatorProvider>();
+    context.watch<ThemeProvider>();
+    context.watch<LanguageProvider>();
     _syncControllers(calcProvider);
 
     final formattedDate = DateFormat('d MMM yyyy, h:mm a').format(DateTime.now());
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final isCompact = screenHeight < 660;
-    final panelPadding = isCompact ? 12.0 : 16.0;
+    final baseCompact = screenHeight < 660;
     final isExpressionActive = calcProvider.expression.isNotEmpty && !calcProvider.hasEvaluated;
-    final bigFontSize = isCompact ? 36.0 : 44.0;
-    final smallFontSize = isCompact ? 19.0 : 22.0;
     final isError = calcProvider.result == "Cannot divide by zero" || calcProvider.result == "Error";
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final hasBoundedHeight = constraints.hasBoundedHeight;
-        final contentColumn = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment:
-              hasBoundedHeight ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
-          children: [
-            _buildTopHeaderRow(calcProvider, formattedDate),
-            SizedBox(height: isCompact ? 8 : 12),
-            _buildExpressionAndResult(
-              calcProvider: calcProvider,
-              isCompact: isCompact,
-              isExpressionActive: isExpressionActive,
-              bigFontSize: bigFontSize,
-              smallFontSize: smallFontSize,
-              isError: isError,
-            ),
-          ],
+        final isCompact = baseCompact || (hasBoundedHeight && constraints.maxHeight < 250);
+        final panelPadding = isCompact ? 12.0 : 16.0;
+        final bigFontSize = isCompact ? 34.0 : 44.0;
+        final smallFontSize = isCompact ? 18.0 : 22.0;
+
+        final expressionSection = _buildExpressionAndResult(
+          calcProvider: calcProvider,
+          isCompact: isCompact,
+          isExpressionActive: isExpressionActive,
+          bigFontSize: bigFontSize,
+          smallFontSize: smallFontSize,
+          isError: isError,
         );
+        final sectionGap = SizedBox(height: isCompact ? 8 : 12);
+
+        final contentColumn = hasBoundedHeight
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _buildTopHeaderRow(
+                      calcProvider,
+                      formattedDate,
+                      fillAvailableHeight: true,
+                    ),
+                  ),
+                  sectionGap,
+                  expressionSection,
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildTopHeaderRow(calcProvider, formattedDate),
+                  sectionGap,
+                  expressionSection,
+                ],
+              );
 
         return Stack(
           alignment: Alignment.center,
@@ -165,17 +188,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
                   ),
                 ],
               ),
-              child: hasBoundedHeight
-                  ? LayoutBuilder(
-                      builder: (context, inner) => SingleChildScrollView(
-                        physics: const ClampingScrollPhysics(),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: inner.maxHeight),
-                          child: contentColumn,
-                        ),
-                      ),
-                    )
-                  : contentColumn,
+              child: contentColumn,
             ),
             _buildFeedbackOverlay(calcProvider),
           ],
@@ -184,17 +197,24 @@ class _DisplayPanelState extends State<DisplayPanel> {
     );
   }
 
-  Widget _buildTopHeaderRow(CalculatorProvider calcProvider, String formattedDate) {
+  Widget _buildTopHeaderRow(
+    CalculatorProvider calcProvider,
+    String formattedDate, {
+    bool fillAvailableHeight = false,
+  }) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment:
+          fillAvailableHeight ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 formattedDate,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -259,10 +279,12 @@ class _DisplayPanelState extends State<DisplayPanel> {
             ],
           ),
         ),
+        const SizedBox(width: 8),
         Flexible(
           child: SavedResultsBar(
             recentSaved: calcProvider.recentSaved,
             onRestore: (item) => calcProvider.restoreSaved(item),
+            fillAvailableHeight: fillAvailableHeight,
           ),
         ),
       ],
@@ -487,12 +509,12 @@ class _DisplayPanelState extends State<DisplayPanel> {
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: const [
-                Icon(Icons.payments_outlined, color: AppColors.brand, size: 15),
-                SizedBox(width: 5),
+              children: [
+                const Icon(Icons.payments_outlined, color: AppColors.brand, size: 15),
+                const SizedBox(width: 5),
                 Text(
-                  'Paid',
-                  style: TextStyle(
+                  AppStrings.paid,
+                  style: const TextStyle(
                     color: AppColors.brand,
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
@@ -522,7 +544,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
         child: Row(
           children: [
             Text(
-              'Paid ',
+              '${AppStrings.paid} ',
               style: TextStyle(
                 color: AppColors.textMuted,
                 fontSize: 12,
