@@ -172,21 +172,12 @@ class _DisplayPanelState extends State<DisplayPanel> {
               height: hasBoundedHeight ? constraints.maxHeight : null,
               padding: EdgeInsets.all(panelPadding),
               decoration: BoxDecoration(
-                gradient: AppColors.displayGradient,
-                borderRadius: BorderRadius.circular(24),
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: calcProvider.hasMemory
-                      ? AppColors.brand.withAlpha(75)
-                      : AppColors.highlightBorder,
-                  width: 1.2,
+                  color: AppColors.border,
+                  width: 1.0,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.shadowColor,
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
               ),
               child: contentColumn,
             ),
@@ -244,10 +235,10 @@ class _DisplayPanelState extends State<DisplayPanel> {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: calcProvider.hasMemory ? AppColors.memoryPill : AppColors.surface,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: calcProvider.hasMemory
-                          ? AppColors.memoryKeyText.withAlpha(100)
+                          ? AppColors.memoryKeyText.withAlpha(110)
                           : AppColors.border,
                     ),
                   ),
@@ -396,19 +387,9 @@ class _DisplayPanelState extends State<DisplayPanel> {
                     style: TextStyle(
                       color: resColor,
                       fontSize: resSize,
-                      fontWeight: t < 0.5 ? FontWeight.w800 : FontWeight.w600,
+                      fontWeight: t < 0.5 ? FontWeight.w700 : FontWeight.w600,
                       letterSpacing: lerpDouble(-0.5, 0.3, t),
                       fontFeatures: const [FontFeature.tabularFigures()],
-                      shadows: t < 0.5
-                          ? [
-                              Shadow(
-                                color: isError
-                                    ? AppColors.iosRed.withAlpha(80)
-                                    : AppColors.textResult.withAlpha((30 * (1 - t)).round()),
-                                blurRadius: 12,
-                              ),
-                            ]
-                          : const [],
                     ),
                     decoration: const InputDecoration(
                       border: InputBorder.none,
@@ -446,26 +427,19 @@ class _DisplayPanelState extends State<DisplayPanel> {
             child: calcProvider.feedbackMessage != null
                 ? Container(
                     key: ValueKey('${calcProvider.feedbackIsWarning}:${calcProvider.feedbackMessage}'),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: calcProvider.feedbackIsWarning
                           ? AppColors.iosRed
                           : AppColors.saveKey,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.shadowColor,
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (calcProvider.feedbackIsWarning) ...[
                           const Icon(
-                            Icons.warning_amber_rounded,
+                            Icons.warning_amber,
                             color: Colors.white,
                             size: 16,
                           ),
@@ -497,27 +471,27 @@ class _DisplayPanelState extends State<DisplayPanel> {
     if (!showField) {
       return Material(
         color: AppColors.memoryKey,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         child: InkWell(
           onTap: () => calcProvider.focusPaidInput(),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.brand.withAlpha(110)),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.payments_outlined, color: AppColors.brand, size: 15),
+                Icon(Icons.payments_outlined, color: AppColors.brand, size: 15),
                 const SizedBox(width: 5),
                 Text(
                   AppStrings.paid,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.brand,
                     fontSize: 13,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -535,7 +509,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: calcProvider.isPaidFocused ? AppColors.brand : AppColors.border,
             width: calcProvider.isPaidFocused ? 1.5 : 1.0,
@@ -588,7 +562,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
               const SizedBox(width: 4),
               GestureDetector(
                 onTap: () => calcProvider.clearPaidInput(),
-                child: Icon(Icons.close_rounded, color: AppColors.textMuted, size: 15),
+                child: Icon(Icons.close, color: AppColors.textMuted, size: 15),
               ),
             ],
           ],

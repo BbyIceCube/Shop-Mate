@@ -32,13 +32,13 @@ class ConverterSavedScreen extends StatelessWidget {
             style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold, fontSize: 19),
           ),
           leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textResult),
+            icon: Icon(Icons.arrow_back, color: AppColors.textResult),
             onPressed: () => Navigator.pop(context),
           ),
           actions: [
             if (provider.history.isNotEmpty)
               IconButton(
-                icon: const Icon(Icons.delete_sweep_rounded, color: AppColors.iosRed),
+                icon: Icon(Icons.delete_sweep_outlined, color: AppColors.iosRed),
                 tooltip: 'Clear All Conversion History',
                 onPressed: () => _confirmClearHistory(context, provider),
               ),
@@ -48,19 +48,16 @@ class ConverterSavedScreen extends StatelessWidget {
             labelColor: AppColors.brand,
             unselectedLabelColor: AppColors.textExpression,
             tabs: const [
-              Tab(icon: Icon(Icons.star_rounded, size: 18), text: 'Favorites'),
-              Tab(icon: Icon(Icons.history_rounded, size: 18), text: 'History'),
+              Tab(icon: Icon(Icons.star_outline, size: 18), text: 'Favorites'),
+              Tab(icon: Icon(Icons.history, size: 18), text: 'History'),
             ],
           ),
         ),
-        body: Container(
-          decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
-          child: TabBarView(
-            children: [
-              _buildFavoritesTab(context, provider),
-              _buildHistoryTab(context, provider),
-            ],
-          ),
+        body: TabBarView(
+          children: [
+            _buildFavoritesTab(context, provider),
+            _buildHistoryTab(context, provider),
+          ],
         ),
       ),
     );
@@ -80,32 +77,27 @@ class ConverterSavedScreen extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 680),
-        child: ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: provider.favorites.length,
-          itemBuilder: (context, index) {
-            final fav = provider.favorites[index];
-            final cat = UnitDefinitions.categoryFromName(fav.category);
+        child: Container(
+          color: AppColors.card,
+          child: ListView.separated(
+            itemCount: provider.favorites.length,
+            separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border),
+            itemBuilder: (context, index) {
+              final fav = provider.favorites[index];
+              final cat = UnitDefinitions.categoryFromName(fav.category);
 
-            return Container(
-              margin: const EdgeInsets.symmetric(vertical: 4),
-              decoration: BoxDecoration(
-                gradient: AppColors.cardGradient,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.highlightBorder),
-              ),
-              child: ListTile(
-                leading: Icon(cat?.icon ?? Icons.star_rounded, color: AppColors.brand),
+              return ListTile(
+                leading: Icon(cat?.icon ?? Icons.star_outline, color: AppColors.brand),
                 title: Text(
                   '${fav.fromUnit} → ${fav.toUnit}',
-                  style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w600),
                 ),
                 subtitle: Text(
                   cat != null ? AppStrings.categoryName(cat.id, cat.name) : fav.category,
                   style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                 ),
                 trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
+                  icon: Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
                   onPressed: () => provider.removeFavorite(fav),
                 ),
                 onTap: () {
@@ -117,9 +109,9 @@ class ConverterSavedScreen extends StatelessWidget {
                     );
                   }
                 },
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -138,28 +130,23 @@ class ConverterSavedScreen extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 680),
-        child: ListView.builder(
-          padding: const EdgeInsets.all(12),
-          itemCount: provider.history.length,
-          itemBuilder: (context, index) {
-            final item = provider.history[index];
-            final cat = UnitDefinitions.categoryFromName(item.category);
-            final timeStr = DateFormat('d MMM, h:mm a').format(item.createdAt);
+        child: Container(
+          color: AppColors.card,
+          child: ListView.separated(
+            itemCount: provider.history.length,
+            separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border),
+            itemBuilder: (context, index) {
+              final item = provider.history[index];
+              final cat = UnitDefinitions.categoryFromName(item.category);
+              final timeStr = DateFormat('d MMM, h:mm a').format(item.createdAt);
 
-            return Container(
-              margin: const EdgeInsets.symmetric(vertical: 4),
-              decoration: BoxDecoration(
-                gradient: AppColors.cardGradient,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.highlightBorder),
-              ),
-              child: ListTile(
-                leading: Icon(cat?.icon ?? Icons.history_rounded, color: AppColors.brand),
+              return ListTile(
+                leading: Icon(cat?.icon ?? Icons.history, color: AppColors.brand),
                 title: Text(
                   '${item.inputValue} ${item.fromUnit} = ${item.result} ${item.toUnit}',
                   style: TextStyle(
                     color: AppColors.textResult,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
                 ),
@@ -168,7 +155,7 @@ class ConverterSavedScreen extends StatelessWidget {
                   style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                 ),
                 trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
+                  icon: Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
                   onPressed: () {
                     if (item.id != null) {
                       provider.deleteHistoryItem(item.id!);
@@ -185,9 +172,9 @@ class ConverterSavedScreen extends StatelessWidget {
                     );
                   }
                 },
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -213,7 +200,7 @@ class ConverterSavedScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL', style: TextStyle(color: AppColors.brand)),
+            child: Text('CANCEL', style: TextStyle(color: AppColors.brand)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(

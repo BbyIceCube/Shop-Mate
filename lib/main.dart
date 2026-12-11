@@ -28,8 +28,30 @@ class ShopCalculatorApp extends StatelessWidget {
         primary: AppColors.brand,
         surface: AppColors.surface,
       ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: AppColors.card,
+        foregroundColor: AppColors.textResult,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        shape: Border(bottom: BorderSide(color: AppColors.border, width: 1)),
+        titleTextStyle: TextStyle(
+          color: AppColors.textResult,
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+        ),
+        iconTheme: IconThemeData(color: AppColors.textResult),
+      ),
+      dividerTheme: DividerThemeData(
+        color: AppColors.border,
+        thickness: 1,
+        space: 1,
+      ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: AppColors.border),
+        ),
         titleTextStyle: TextStyle(
           color: AppColors.textResult,
           fontSize: 18,

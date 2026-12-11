@@ -268,7 +268,7 @@ void main() {
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pump();
 
-    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
 
     expect(find.text('Unit converter'), findsOneWidget);

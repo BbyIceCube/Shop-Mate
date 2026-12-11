@@ -96,16 +96,16 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                         decoration: InputDecoration(
                           hintText: 'Search units...',
                           hintStyle: TextStyle(color: AppColors.textMuted),
-                          prefixIcon: const Icon(Icons.search_rounded, color: AppColors.brand),
+                          prefixIcon: Icon(Icons.search, color: AppColors.textExpression),
                           filled: true,
                           fillColor: AppColors.surface,
                           contentPadding: const EdgeInsets.symmetric(vertical: 10),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(8),
                             borderSide: BorderSide(color: AppColors.border),
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(8),
                             borderSide: BorderSide(color: AppColors.border),
                           ),
                         ),
@@ -113,28 +113,20 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                       ),
                     ),
                     Expanded(
-                      child: ListView.builder(
+                      child: ListView.separated(
                         controller: scrollController,
                         itemCount: filtered.length,
+                        separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border),
                         itemBuilder: (_, index) {
                           final unit = filtered[index];
                           final isSelected = unit.id == selectedId;
                           return ListTile(
-                            leading: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? AppColors.brand.withAlpha(35)
-                                    : AppColors.surface,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: isSelected ? AppColors.brand : AppColors.border,
-                                ),
-                              ),
+                            leading: SizedBox(
+                              width: 52,
                               child: Text(
                                 unit.symbol,
                                 style: TextStyle(
-                                  color: isSelected ? AppColors.brand : AppColors.textResult,
+                                  color: isSelected ? AppColors.brand : AppColors.textExpression,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
                                 ),
@@ -157,9 +149,9 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                                   )
                                 : null,
                             trailing: isSelected
-                                ? const Icon(Icons.check_circle_rounded, color: AppColors.brand)
+                                ? Icon(Icons.check, color: AppColors.brand)
                                 : (unit.isCustom
-                                    ? Icon(Icons.tune_rounded, size: 16, color: AppColors.saveKey)
+                                    ? Icon(Icons.tune, size: 16, color: AppColors.saveKey)
                                     : null),
                             onTap: () {
                               onSelected(unit.id);
@@ -225,13 +217,13 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
           ],
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textResult),
+          icon: Icon(Icons.arrow_back, color: AppColors.textResult),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(
             icon: Icon(
-              provider.isCurrentFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+              provider.isCurrentFavorite ? Icons.star : Icons.star_border,
               color: provider.isCurrentFavorite ? AppColors.brand : AppColors.textExpression,
             ),
             tooltip: 'Favorite Pair',
@@ -241,7 +233,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
               category.id != UnitCategoryId.temperature &&
               category.id != UnitCategoryId.fuelEconomy)
             IconButton(
-              icon: Icon(Icons.tune_rounded, color: AppColors.textResult),
+              icon: Icon(Icons.tune, color: AppColors.textResult),
               tooltip: 'Custom Units & Packaging',
               onPressed: () {
                 Navigator.push(
@@ -256,156 +248,153 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
             ),
         ],
       ),
-      body: Container(
-        decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(
-              padding: const EdgeInsets.all(14),
-              children: [
-                if (category.id == UnitCategoryId.currency)
-                  _buildCurrencyStatusBar(context, provider),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.all(14),
+            children: [
+              if (category.id == UnitCategoryId.currency)
+                _buildCurrencyStatusBar(context, provider),
 
-                // FROM Card
-                _buildInputCard(
-                  context: context,
-                  provider: provider,
-                  units: units,
-                  fromUnit: fromUnit,
-                ),
+              // FROM Card
+              _buildInputCard(
+                context: context,
+                provider: provider,
+                units: units,
+                fromUnit: fromUnit,
+              ),
 
-                // SWAP Button
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Center(
-                    child: Material(
-                      color: AppColors.brand,
-                      shape: const CircleBorder(),
-                      elevation: 4,
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => provider.swapUnits(),
-                        child: const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: Icon(Icons.swap_vert_rounded, color: Colors.white, size: 26),
-                        ),
+              // SWAP Button
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Center(
+                  child: Material(
+                    color: AppColors.card,
+                    shape: CircleBorder(side: BorderSide(color: AppColors.border)),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => provider.swapUnits(),
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: Icon(Icons.swap_vert, color: AppColors.brand, size: 24),
                       ),
                     ),
                   ),
                 ),
+              ),
 
-                // TO Card
-                _buildOutputCard(
-                  context: context,
-                  provider: provider,
-                  units: units,
-                  toUnit: toUnit,
+              // TO Card
+              _buildOutputCard(
+                context: context,
+                provider: provider,
+                units: units,
+                toUnit: toUnit,
+              ),
+
+              const SizedBox(height: 18),
+
+              // ALL UNITS BREAKDOWN Header
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'All Units',
+                      style: TextStyle(
+                        color: AppColors.textExpression,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '${allResults.length}',
+                      style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                    ),
+                  ],
                 ),
+              ),
 
-                const SizedBox(height: 18),
-
-                // ALL UNITS BREAKDOWN Header
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'All Units',
-                        style: TextStyle(
-                          color: AppColors.textExpression,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
+              // Multi-unit result rows
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.card,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  children: List.generate(allResults.length, (idx) {
+                    final row = allResults[idx];
+                    final isTarget = row.unit.id == toUnit.id;
+                    return Column(
+                      children: [
+                        if (idx > 0) Divider(height: 1, color: AppColors.border),
+                        ListTile(
+                          dense: true,
+                          tileColor: isTarget ? AppColors.brand.withAlpha(14) : null,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                          onTap: () {
+                            provider.setToUnit(row.unit.id);
+                          },
+                          title: Row(
+                            children: [
+                              SizedBox(
+                                width: 48,
+                                child: Text(
+                                  row.unit.symbol,
+                                  style: TextStyle(
+                                    color: isTarget ? AppColors.brand : AppColors.textExpression,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  AppStrings.unitName(row.unit),
+                                  style: TextStyle(
+                                    color: AppColors.textResult,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                row.formattedValue,
+                                style: TextStyle(
+                                  color: isTarget ? AppColors.brand : AppColors.textResult,
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.bold,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton(
+                                icon: Icon(Icons.copy, size: 16, color: AppColors.textMuted),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                                visualDensity: VisualDensity.compact,
+                                tooltip: 'Copy value',
+                                onPressed: () => _copyText(context, row.formattedValue, row.unit.symbol),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      Text(
-                        '${allResults.length}',
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-                      ),
-                    ],
-                  ),
+                      ],
+                    );
+                  }),
                 ),
-
-                // Multi-unit result rows
-                ...allResults.map((row) {
-                  final isTarget = row.unit.id == toUnit.id;
-                  return Container(
-                    margin: const EdgeInsets.symmetric(vertical: 3.5),
-                    decoration: BoxDecoration(
-                      gradient: AppColors.cardGradient,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: isTarget ? AppColors.brand.withAlpha(110) : AppColors.highlightBorder,
-                      ),
-                    ),
-                    child: ListTile(
-                      dense: true,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-                      onTap: () {
-                        provider.setToUnit(row.unit.id);
-                      },
-                      title: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: AppColors.brand.withAlpha(26),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.brand.withAlpha(70)),
-                            ),
-                            child: Text(
-                              row.unit.symbol,
-                              style: const TextStyle(
-                                color: AppColors.brand,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              AppStrings.unitName(row.unit),
-                              style: TextStyle(
-                                color: AppColors.textExpression,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            row.formattedValue,
-                            style: TextStyle(
-                              color: AppColors.textResult,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          IconButton(
-                            icon: Icon(Icons.copy_rounded, size: 16, color: AppColors.textMuted),
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
-                            visualDensity: VisualDensity.compact,
-                            tooltip: 'Copy value',
-                            onPressed: () => _copyText(context, row.formattedValue, row.unit.symbol),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }),
-                const SizedBox(height: 24),
-              ],
-            ),
+              ),
+              const SizedBox(height: 24),
+            ],
           ),
         ),
       ),
@@ -433,13 +422,13 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: badgeColor.withAlpha(90)),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
           Icon(
-            rates?.isFromCache == false ? Icons.cloud_done_rounded : Icons.offline_bolt_rounded,
+            rates?.isFromCache == false ? Icons.cloud_done : Icons.offline_bolt,
             color: badgeColor,
             size: 18,
           ),
@@ -451,14 +440,14 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
             ),
           ),
           if (provider.isCurrencyLoading)
-            const SizedBox(
+            SizedBox(
               width: 18,
               height: 18,
               child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.brand),
             )
           else
             IconButton(
-              icon: Icon(Icons.refresh_rounded, color: AppColors.textResult, size: 20),
+              icon: Icon(Icons.refresh, color: AppColors.textResult, size: 20),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
               tooltip: 'Refresh exchange rates',
@@ -490,12 +479,11 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
     required UnitDefinition fromUnit,
   }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: AppColors.cardGradient,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.highlightBorder),
-        boxShadow: [BoxShadow(color: AppColors.shadowColorLight, blurRadius: 10, offset: const Offset(0, 4))],
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -520,13 +508,13 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                     selectedId: fromUnit.id,
                     onSelected: provider.setFromUnit,
                   ),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.brand.withAlpha(110)),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.border),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -537,13 +525,13 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AppColors.textResult,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               fontSize: 13,
                             ),
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.brand, size: 18),
+                        Icon(Icons.keyboard_arrow_down, color: AppColors.brand, size: 18),
                       ],
                     ),
                   ),
@@ -579,7 +567,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
               ),
               if (provider.inputText.isNotEmpty)
                 IconButton(
-                  icon: Icon(Icons.cancel_rounded, color: AppColors.textMuted, size: 22),
+                  icon: Icon(Icons.clear, color: AppColors.textMuted, size: 22),
                   tooltip: 'Clear input',
                   onPressed: () => provider.clearInput(),
                 ),
@@ -599,12 +587,11 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
     final resultText = provider.formattedResult;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: AppColors.cardGradient,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.brand.withAlpha(80)),
-        boxShadow: [BoxShadow(color: AppColors.shadowColorLight, blurRadius: 10, offset: const Offset(0, 4))],
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -629,13 +616,13 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                     selectedId: toUnit.id,
                     onSelected: provider.setToUnit,
                   ),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     decoration: BoxDecoration(
                       color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.brand.withAlpha(110)),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: AppColors.border),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -646,13 +633,13 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AppColors.textResult,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               fontSize: 13,
                             ),
                           ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.brand, size: 18),
+                        Icon(Icons.keyboard_arrow_down, color: AppColors.brand, size: 18),
                       ],
                     ),
                   ),
@@ -669,11 +656,11 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     resultText,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.brand,
-                      fontSize: 34,
-                      fontWeight: FontWeight.w800,
-                      fontFeatures: [FontFeature.tabularFigures()],
+                      fontSize: 32,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),
@@ -695,7 +682,7 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                 },
               ),
               IconButton(
-                icon: Icon(Icons.copy_rounded, color: AppColors.textResult, size: 21),
+                icon: Icon(Icons.copy, color: AppColors.textResult, size: 20),
                 tooltip: 'Copy result',
                 onPressed: () => _copyText(context, resultText, toUnit.symbol),
               ),

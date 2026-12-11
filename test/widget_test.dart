@@ -321,7 +321,7 @@ void main() {
 
     // Navigate to Sale History, verify total/count (and no payment selector/breakdown), tap first bill to restore
     await tester.pump(const Duration(seconds: 3));
-    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.tap(find.byIcon(Icons.history));
     await tester.pumpAndSettle();
 
     expect(find.byType(HistoryScreen), findsOneWidget);
@@ -380,7 +380,7 @@ void main() {
     expect(find.byIcon(Icons.replay_rounded), findsNothing);
 
     await tester.pump(const Duration(seconds: 3));
-    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.tap(find.byIcon(Icons.history));
     await tester.pumpAndSettle();
     await tester.tap(find.text('1 sale'));
     await tester.pumpAndSettle();
@@ -397,7 +397,7 @@ void main() {
 
     expect(AppColors.isLightMode, isFalse);
 
-    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('drawer_theme_toggle')), findsNothing);
@@ -451,7 +451,7 @@ void main() {
     );
 
     // Return to CalculatorScreen in Light theme and verify keypad buttons have crisp visible borders
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
     final key7Container = tester
         .widgetList<AnimatedContainer>(
@@ -462,11 +462,11 @@ void main() {
         )
         .first;
     final key7Border = (key7Container.decoration as BoxDecoration).border! as Border;
-    expect(key7Border.top.width, 1.25);
+    expect(key7Border.top.width, 1.0);
     expect(key7Border.top.color, AppColors.keypadKeyBorder);
 
     // Open Settings again and toggle back to dark mode cleanly (thumb returns to the right)
-    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('drawer_settings_tile')));
     await tester.pumpAndSettle();
@@ -480,8 +480,8 @@ void main() {
       greaterThan(tester.getCenter(settingsToggleFinder).dx),
     );
 
-    // Return to CalculatorScreen and verify DisplayPanel switched back to dark gradient (not white)
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    // Return to CalculatorScreen and verify DisplayPanel switched back to dark surface (not white)
+    await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
     final displayContainer = tester
         .widgetList<Container>(
@@ -492,10 +492,9 @@ void main() {
         )
         .firstWhere((c) {
       final d = c.decoration;
-      return d is BoxDecoration && d.gradient is LinearGradient;
+      return d is BoxDecoration && d.borderRadius == BorderRadius.circular(12);
     });
-    final gradient = (displayContainer.decoration as BoxDecoration).gradient as LinearGradient;
-    expect(gradient.colors, const [Color(0xFF1D202A), Color(0xFF12141A)]);
+    expect((displayContainer.decoration as BoxDecoration).color, const Color(0xFF1E1E1E));
     expect(tester.takeException(), isNull);
   });
 
@@ -595,7 +594,7 @@ void main() {
     expect(AppStrings.isMyanmar, isFalse);
 
     // Open Settings and toggle Language to မြန်မာ
-    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('drawer_settings_tile')));
     await tester.pumpAndSettle();
@@ -604,7 +603,7 @@ void main() {
     expect(AppStrings.isMyanmar, isTrue);
 
     // Back to CalculatorScreen -> check Saved Results, View History tooltip, Paid
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
     expect(find.text('နောက်ဆုံးမှတ်တမ်း'), findsOneWidget);
     expect(find.byTooltip('မှတ်တမ်းကြည့်ရန်'), findsOneWidget);
@@ -630,7 +629,7 @@ void main() {
     expect(AppStrings.weekdayName(DateTime.sunday), 'တနင်္ဂနွေနေ့');
 
     await tester.pump(const Duration(seconds: 3));
-    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.tap(find.byIcon(Icons.history));
     await tester.pumpAndSettle();
     expect(find.text('အရောင်းမှတ်တမ်း'), findsOneWidget);
     expect(find.byTooltip('မှတ်တမ်းအကုန်ဖျက်ရန်'), findsOneWidget);
@@ -648,7 +647,7 @@ void main() {
     // Return to main screen and open Unit Converter -> verify Myanmar categories & units
     Navigator.of(tester.element(find.text('စုစုပေါင်း: 100'))).popUntil((r) => r.isFirst);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Unit converter'));
     await tester.pumpAndSettle();
@@ -688,7 +687,7 @@ void main() {
     }
 
     // Open Length converter -> verify Inch, Foot, Yard, Mile in Myanmar
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+    await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
     await tester.tap(find.text('အတိုင်းအတာ'));
     await tester.pumpAndSettle();
@@ -710,7 +709,7 @@ void main() {
     // Switch back to Eng cleanly
     Navigator.of(tester.element(find.text('အတိုင်းအတာ'))).popUntil((r) => r.isFirst);
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('drawer_settings_tile')));
     await tester.pumpAndSettle();
@@ -740,7 +739,7 @@ void main() {
 
     // 2. Delete this sale inside History -> Date Sales Detail
     await tester.pump(const Duration(seconds: 3));
-    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.tap(find.byIcon(Icons.history));
     await tester.pumpAndSettle();
     await tester.tap(find.text('1 sale'));
     await tester.pumpAndSettle();
@@ -807,7 +806,7 @@ void main() {
     expect(rows.first.result, '170');
 
     await tester.pump(const Duration(seconds: 3));
-    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.tap(find.byIcon(Icons.history));
     await tester.pumpAndSettle();
     await tester.tap(find.text('1 sale'));
     await tester.pumpAndSettle();
@@ -834,7 +833,7 @@ void main() {
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.tap(find.byIcon(Icons.history));
     await tester.pumpAndSettle();
 
     // Initially ordered most recent first: Today (300) -> Yesterday (200) -> olderDate (100)

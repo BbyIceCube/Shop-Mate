@@ -6,102 +6,77 @@ class AppColors {
 
   static bool isLightMode = false;
 
-  // Canvas / Surface
+  // Canvas / Surface (traditional flat palette)
   static Color get surface =>
-      isLightMode ? const Color(0xFFF3F5FA) : const Color(0xFF07080B);
-  static Color get surfaceBottom =>
-      isLightMode ? const Color(0xFFE6EAF3) : const Color(0xFF10131A);
+      isLightMode ? const Color(0xFFF5F5F5) : const Color(0xFF121212);
 
-  // Elevated card surfaces
+  // Elevated card / panel surfaces
   static Color get card =>
-      isLightMode ? const Color(0xFFFFFFFF) : const Color(0xFF171920);
-  static Color get cardTop =>
-      isLightMode ? const Color(0xFFFAFBFD) : const Color(0xFF1E212B);
-  static Color get cardBottom =>
-      isLightMode ? const Color(0xFFE7ECF5) : const Color(0xFF13151B);
+      isLightMode ? const Color(0xFFFFFFFF) : const Color(0xFF1E1E1E);
 
   // Secondary chip / icon-button surfaces
   static Color get headerChipSurface =>
-      isLightMode ? const Color(0xFFEDF0F7) : const Color(0xFF252834);
+      isLightMode ? const Color(0xFFEEEEEE) : const Color(0xFF2A2A2A);
 
-  // Brand / Semantic accents
-  static const Color brand = Color(0xFFFF9F0A);
-  static const Color brandDark = Color(0xFFD97706);
-  static const Color iosRed = Color(0xFFFF453A);
+  // Brand / Semantic accents (classic utility blue & muted status tones)
+  static Color get brand =>
+      isLightMode ? const Color(0xFF1976D2) : const Color(0xFF4A90E2);
+  static Color get brandDark =>
+      isLightMode ? const Color(0xFF1565C0) : const Color(0xFF2563EB);
+  static Color get iosRed =>
+      isLightMode ? const Color(0xFFD32F2F) : const Color(0xFFC62828);
 
   // Keypad button backgrounds and foregrounds
   // 1. Number keys (0-9, 00, .)
   static Color get numKey =>
-      isLightMode ? const Color(0xFFFFFFFF) : const Color(0xFF2B2E38);
+      isLightMode ? const Color(0xFFFFFFFF) : const Color(0xFF26292E);
   static Color get numKeyText =>
-      isLightMode ? const Color(0xFF111827) : const Color(0xFFFFFFFF);
+      isLightMode ? const Color(0xFF1F2937) : const Color(0xFFF3F4F6);
 
   // 2. Operator keys (÷, ×, -, +)
-  static const Color opKey = Color(0xFFFF9F0A);
-  static const Color opKeyText = Color(0xFFFFFFFF);
+  static Color get opKey =>
+      isLightMode ? const Color(0xFFE8F0FE) : const Color(0xFF293548);
+  static Color get opKeyText =>
+      isLightMode ? const Color(0xFF1967D2) : const Color(0xFF8AB4F8);
 
-  // 3. Clear / Delete keys (C, DEL)
+  // 3. Clear / Delete keys (C, %, DEL)
   static Color get actionKey =>
-      isLightMode ? const Color(0xFFD5DFEE) : const Color(0xFFB4B8C2);
-  static const Color actionKeyText = Color(0xFF0A0B0E);
+      isLightMode ? const Color(0xFFE5E7EB) : const Color(0xFF343840);
+  static Color get actionKeyText =>
+      isLightMode ? const Color(0xFF1F2937) : const Color(0xFFE5E7EB);
 
   // 4. Memory keys (M+, M-)
   static Color get memoryKey =>
-      isLightMode ? const Color(0xFFFFF3DC) : const Color(0xFF22252E);
+      isLightMode ? const Color(0xFFF3F4F6) : const Color(0xFF22252A);
   static Color get memoryKeyText =>
-      isLightMode ? const Color(0xFFB45309) : const Color(0xFFFF9F0A);
+      isLightMode ? const Color(0xFF1976D2) : const Color(0xFF90CAF9);
 
   // 5. Accent highlights (saved banner, change text, daily totals)
   static Color get saveKey =>
-      isLightMode ? const Color(0xFF16A34A) : const Color(0xFF30D158);
+      isLightMode ? const Color(0xFF2E7D32) : const Color(0xFF66BB6A);
 
   // 6. Equals key (=)
-  static const Color equalsKey = Color(0xFFFF9F0A);
+  static Color get equalsKey =>
+      isLightMode ? const Color(0xFF1976D2) : const Color(0xFF2563EB);
   static const Color equalsKeyText = Color(0xFFFFFFFF);
 
   // Display & content texts
   static Color get textExpression =>
-      isLightMode ? const Color(0xFF4B5563) : const Color(0xFF9CA3B2);
+      isLightMode ? const Color(0xFF616161) : const Color(0xFF9E9E9E);
   static Color get textResult =>
-      isLightMode ? const Color(0xFF111827) : const Color(0xFFFFFFFF);
+      isLightMode ? const Color(0xFF111827) : const Color(0xFFF5F5F5);
   static Color get textMuted =>
-      isLightMode ? const Color(0xFF6B7280) : const Color(0xFF6B7280);
+      isLightMode ? const Color(0xFF757575) : const Color(0xFF9E9E9E);
 
   // Memory badge
   static Color get memoryPill =>
-      isLightMode ? const Color(0xFFFFF3E0) : const Color(0xFF2A2216);
+      isLightMode ? const Color(0xFFE8F0FE) : const Color(0xFF1E293B);
   static Color get memoryPillText =>
-      isLightMode ? const Color(0xFFD97706) : const Color(0xFFFF9F0A);
+      isLightMode ? const Color(0xFF1967D2) : const Color(0xFF93C5FD);
 
-  // Card outlines, dividers & shadows
+  // Outlines & dividers
   static Color get border =>
-      isLightMode ? const Color(0xFFD5DCE8) : const Color(0xFF2A2E39);
+      isLightMode ? const Color(0xFFE0E0E0) : const Color(0xFF2C2F36);
   static Color get keypadKeyBorder =>
-      isLightMode ? const Color(0xFFB8C4D8) : const Color(0x18FFFFFF);
-  static Color get highlightBorder =>
-      isLightMode ? const Color(0xFFD0D9E8) : const Color(0x18FFFFFF);
-  static Color get shadowColor =>
-      isLightMode ? const Color(0x220F172A) : Colors.black54;
-  static Color get shadowColorLight =>
-      isLightMode ? const Color(0x1E0F172A) : Colors.black38;
-
-  static LinearGradient get cardGradient => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [cardTop, cardBottom],
-      );
-
-  static LinearGradient get displayGradient => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: isLightMode
-            ? const [Color(0xFFFFFFFF), Color(0xFFF3F6FC)]
-            : const [Color(0xFF1D202A), Color(0xFF12141A)],
-      );
-
-  static LinearGradient get backgroundGradient => LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [surface, surfaceBottom],
-      );
+      isLightMode ? const Color(0xFFD1D5DB) : const Color(0xFF343840);
 }

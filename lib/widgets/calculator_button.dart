@@ -48,78 +48,55 @@ class _CalculatorButtonState extends State<CalculatorButton> {
   Widget build(BuildContext context) {
     final isLight = AppColors.isLightMode;
     final hsl = HSLColor.fromColor(widget.backgroundColor);
-    final isVibrant = !isLight && widget.backgroundColor.computeLuminance() > 0.15;
     final isLightSaturated = isLight && hsl.saturation > 0.45;
-    final topColor = _shiftLightness(widget.backgroundColor, isLight ? 0.02 : 0.06);
-    final bottomColor = _shiftLightness(widget.backgroundColor, -0.05);
+    final fillColor = _isPressed
+        ? _shiftLightness(widget.backgroundColor, isLight ? -0.05 : 0.06)
+        : widget.backgroundColor;
     final borderColor = isLight
         ? (isLightSaturated
-            ? _shiftLightness(widget.backgroundColor, -0.15)
+            ? _shiftLightness(widget.backgroundColor, -0.12)
             : AppColors.keypadKeyBorder)
-        : (isVibrant ? Colors.white.withAlpha(55) : AppColors.highlightBorder);
+        : AppColors.keypadKeyBorder;
 
     return Expanded(
       flex: widget.flex,
       child: Padding(
-        padding: const EdgeInsets.all(4.0),
-        child: AnimatedScale(
-          scale: _isPressed ? 0.93 : 1.0,
-          duration: const Duration(milliseconds: 80),
-          curve: Curves.easeOutCubic,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 80),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: _isPressed ? [bottomColor, topColor] : [topColor, bottomColor],
-              ),
-              border: Border.all(
-                color: borderColor,
-                width: isLight ? 1.25 : 1.0,
-              ),
-              boxShadow: _isPressed
-                  ? const []
-                  : [
-                      BoxShadow(
-                        color: (isVibrant || (isLightSaturated && widget.backgroundColor.computeLuminance() < 0.7))
-                            ? widget.backgroundColor.withAlpha(isLight ? 75 : 55)
-                            : AppColors.shadowColorLight,
-                        blurRadius: isVibrant ? 10 : (isLight ? 7 : 6),
-                        offset: Offset(0, isLight ? 3 : 3),
-                      ),
-                    ],
+        padding: const EdgeInsets.all(3.5),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 60),
+          decoration: BoxDecoration(
+            color: fillColor,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: borderColor,
+              width: 1.0,
             ),
-            child: Material(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
-              child: InkWell(
-                onTap: widget.onTap,
-                onLongPress: widget.onLongPress,
-                onTapDown: (_) => _setPressed(true),
-                onTapUp: (_) => _setPressed(false),
-                onTapCancel: () => _setPressed(false),
-                borderRadius: BorderRadius.circular(20),
-                splashColor: Colors.white.withAlpha(50),
-                highlightColor: Colors.white.withAlpha(28),
-                child: Container(
-                  alignment: Alignment.center,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                      child: widget.customWidget ??
-                          Text(
-                            widget.label,
-                            style: TextStyle(
-                              color: widget.textColor,
-                              fontSize: widget.fontSize,
-                              fontWeight: widget.fontWeight,
-                              letterSpacing: 0.5,
-                            ),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
+              onTap: widget.onTap,
+              onLongPress: widget.onLongPress,
+              onTapDown: (_) => _setPressed(true),
+              onTapUp: (_) => _setPressed(false),
+              onTapCancel: () => _setPressed(false),
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                alignment: Alignment.center,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                    child: widget.customWidget ??
+                        Text(
+                          widget.label,
+                          style: TextStyle(
+                            color: widget.textColor,
+                            fontSize: widget.fontSize,
+                            fontWeight: widget.fontWeight,
                           ),
-                    ),
+                        ),
                   ),
                 ),
               ),

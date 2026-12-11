@@ -130,10 +130,25 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       onKeyEvent: (node, event) => _handleHardwareKey(node, event, calc),
       child: Scaffold(
       backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        leading: Builder(
+          builder: (ctx) => IconButton(
+            icon: const Icon(Icons.menu),
+            tooltip: 'Menu',
+            onPressed: () => Scaffold.of(ctx).openDrawer(),
+          ),
+        ),
+        title: const Text("Shop Mate"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            tooltip: AppStrings.viewHistory,
+            onPressed: () => _openHistory(context),
+          ),
+        ],
+      ),
       drawer: _buildDrawer(context),
-      body: Container(
-        decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
-        child: SafeArea(
+      body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isLandscapeWide = constraints.maxWidth > 700 && constraints.maxHeight < 620;
@@ -145,14 +160,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   maxWidth: isLandscapeWide ? 960 : 540,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+                  padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 8.0),
                   child: Column(
                     children: [
-                      // 1. Header Bar Card (matching wireframe)
-                      _buildHeaderBar(context),
-
-                      SizedBox(height: gap),
-
                       if (isLandscapeWide)
                         Expanded(
                           child: Row(
@@ -195,7 +205,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           },
         ),
       ),
-    ),
     ),
     );
   }
@@ -246,18 +255,18 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.calculate_outlined, color: AppColors.brand),
+              leading: Icon(Icons.calculate_outlined, color: AppColors.textExpression),
               title: Text(
                 "Calculator",
-                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w600),
+                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w500),
               ),
               onTap: () => Navigator.pop(context),
             ),
             ListTile(
-              leading: const Icon(Icons.swap_horiz_rounded, color: AppColors.brand),
+              leading: Icon(Icons.swap_horiz, color: AppColors.textExpression),
               title: Text(
                 "Unit converter",
-                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w600),
+                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w500),
               ),
               onTap: () => _openDrawerRoute(context, const UnitConverterScreen()),
             ),
@@ -265,10 +274,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             Divider(height: 1, color: AppColors.border),
             ListTile(
               key: const Key('drawer_settings_tile'),
-              leading: const Icon(Icons.settings_rounded, color: AppColors.brand),
+              leading: Icon(Icons.settings_outlined, color: AppColors.textExpression),
               title: Text(
                 "Settings",
-                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w600),
+                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w500),
               ),
               onTap: () => _openDrawerRoute(context, const SettingsScreen()),
             ),
@@ -280,7 +289,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 2.0),
-                    child: Icon(Icons.groups_rounded, color: AppColors.textMuted, size: 18),
+                    child: Icon(Icons.info_outline, color: AppColors.textMuted, size: 18),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -324,98 +333,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     );
   }
 
-  Widget _buildHeaderBar(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
-      decoration: BoxDecoration(
-        gradient: AppColors.cardGradient,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.highlightBorder, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadowColor,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Theme-aware Menu Button (opens slide-out Drawer)
-          Builder(
-            builder: (ctx) => Material(
-              color: AppColors.headerChipSurface,
-              borderRadius: BorderRadius.circular(12),
-              child: InkWell(
-                onTap: () => Scaffold.of(ctx).openDrawer(),
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  padding: const EdgeInsets.all(8.0),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: const Icon(Icons.menu_rounded, color: AppColors.brand, size: 22),
-                ),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 14),
-
-          // Shop / App Title
-          Expanded(
-            child: Text(
-              "Shop Mate",
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: AppColors.numKeyText,
-                letterSpacing: 0.4,
-              ),
-            ),
-          ),
-
-          // Quick History Shortcut Button
-          Material(
-            color: AppColors.headerChipSurface,
-            borderRadius: BorderRadius.circular(12),
-            child: InkWell(
-              onTap: () => _openHistory(context),
-              borderRadius: BorderRadius.circular(12),
-              child: Tooltip(
-                message: AppStrings.viewHistory,
-                child: Container(
-                  padding: const EdgeInsets.all(8.0),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Icon(Icons.history_rounded, color: AppColors.numKeyText, size: 22),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildKeypadCard(BuildContext context, CalculatorProvider calc) {
-    return Container(
-      padding: const EdgeInsets.all(8.0),
-      decoration: BoxDecoration(
-        gradient: AppColors.cardGradient,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.highlightBorder, width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadowColor,
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(top: 2.0),
       child: Column(
         children: [
           // Row 1: M+, M-, %, DEL

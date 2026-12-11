@@ -68,7 +68,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               backgroundColor: AppColors.card,
               insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(12),
                 side: BorderSide(color: AppColors.border),
               ),
               child: SizedBox(
@@ -84,8 +84,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Row(
                             children: [
-                              const Icon(
-                                Icons.calendar_month_rounded,
+                              Icon(
+                                Icons.calendar_today,
                                 size: 16,
                                 color: AppColors.brand,
                               ),
@@ -104,7 +104,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               const SizedBox(width: 6),
                               Text(
                                 DateFormat('d MMM yyyy').format(tempDate),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.brand,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
@@ -138,7 +138,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     side: BorderSide(color: AppColors.border),
                                     minimumSize: const Size(0, 44),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(8),
                                     ),
                                   ),
                                   onPressed: () => Navigator.pop(ctx),
@@ -159,7 +159,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                     foregroundColor: Colors.white,
                                     minimumSize: const Size(0, 44),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(8),
                                     ),
                                   ),
                                   onPressed: () => Navigator.pop(ctx, tempDate),
@@ -213,13 +213,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("CANCEL", style: TextStyle(color: AppColors.brand)),
+            child: Text("CANCEL", style: TextStyle(color: AppColors.brand)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.iosRed,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () async {
               Navigator.pop(ctx);
@@ -316,7 +316,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ],
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textResult),
+          icon: Icon(Icons.arrow_back, color: AppColors.textResult),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
@@ -324,8 +324,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
             key: const Key('history_date_search_button'),
             icon: Icon(
               _searchedDateKey != null
-                  ? Icons.event_available_rounded
-                  : Icons.calendar_month_rounded,
+                  ? Icons.event_available
+                  : Icons.calendar_today,
               color: _searchedDateKey != null ? AppColors.brand : AppColors.textResult,
             ),
             tooltip: AppStrings.searchByDate,
@@ -333,24 +333,29 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
           if (rawSummaries.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.delete_sweep_rounded, color: AppColors.iosRed),
+              icon: Icon(Icons.delete_sweep_outlined, color: AppColors.iosRed),
               tooltip: AppStrings.clearAllHistory,
               onPressed: () => _confirmClearAll(context, historyProvider),
             ),
         ],
       ),
-      body: Container(
-        decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
-        child: historyProvider.isLoading
-            ? const Center(child: CircularProgressIndicator(color: AppColors.brand))
-            : rawSummaries.isEmpty
-                ? _buildEmptyState()
-                : Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 680),
-                      child: ListView.builder(
-                        padding: const EdgeInsets.only(top: 10, bottom: 24),
+      body: historyProvider.isLoading
+          ? Center(child: CircularProgressIndicator(color: AppColors.brand))
+          : rawSummaries.isEmpty
+              ? _buildEmptyState()
+              : Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 680),
+                    child: Container(
+                      color: AppColors.card,
+                      child: ListView.separated(
                         itemCount: orderedSummaries.length,
+                        separatorBuilder: (_, _) => Divider(
+                          height: 1,
+                          indent: 16,
+                          endIndent: 16,
+                          color: AppColors.border,
+                        ),
                         itemBuilder: (context, index) {
                           final summary = orderedSummaries[index];
                           final isSearched =
@@ -360,7 +365,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                     ),
                   ),
-      ),
+                ),
     );
   }
 
@@ -395,119 +400,85 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }) {
     final title = _formatDateTitle(summary.date);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        gradient: AppColors.cardGradient,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isSearched ? AppColors.brand.withAlpha(180) : AppColors.highlightBorder,
-          width: isSearched ? 1.4 : 1.0,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadowColorLight,
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: summary.saleCount > 0 ? () => _openDateSales(context, summary, title) : null,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.brand.withAlpha(28),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.brand.withAlpha(65)),
-                  ),
-                  child: Icon(
-                    isSearched ? Icons.event_available_rounded : Icons.calendar_today_rounded,
-                    size: 15,
-                    color: AppColors.brand,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textResult,
+    return Material(
+      color: isSearched ? AppColors.brand.withAlpha(16) : AppColors.card,
+      child: InkWell(
+        onTap: summary.saleCount > 0 ? () => _openDateSales(context, summary, title) : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Icon(
+                isSearched ? Icons.event_available : Icons.calendar_today_outlined,
+                size: 20,
+                color: isSearched ? AppColors.brand : AppColors.textExpression,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textResult,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Text(
+                          AppStrings.saleCountText(summary.saleCount),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textExpression,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 5),
-                      Row(
-                        children: [
-                          Text(
-                            AppStrings.saleCountText(summary.saleCount),
+                        Text(
+                          "  •  ",
+                          style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                        ),
+                        Flexible(
+                          child: Text(
+                            "${AppStrings.total}: ${summary.formattedTotal}",
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textExpression,
+                              color: AppColors.saveKey,
+                              fontFeatures: const [FontFeature.tabularFigures()],
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: AppColors.saveKey.withAlpha(24),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: AppColors.saveKey.withAlpha(70)),
-                              ),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  "${AppStrings.total}: ${summary.formattedTotal}",
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.saveKey,
-                                    fontFeatures: const [FontFeature.tabularFigures()],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
+              ),
+              if (isSearched) ...[
                 const SizedBox(width: 8),
-                if (isSearched)
-                  IconButton(
-                    key: const Key('clear_date_search'),
-                    icon: Icon(Icons.close_rounded, color: AppColors.textMuted, size: 18),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => setState(() => _searchedDateKey = null),
-                  ),
-                if (isSearched && summary.saleCount > 0) const SizedBox(width: 6),
-                if (summary.saleCount > 0)
-                  Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    color: AppColors.textExpression,
-                    size: 15,
-                  ),
+                IconButton(
+                  key: const Key('clear_date_search'),
+                  icon: Icon(Icons.close, color: AppColors.textMuted, size: 18),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => setState(() => _searchedDateKey = null),
+                ),
               ],
-            ),
+              if (summary.saleCount > 0) ...[
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.chevron_right,
+                  color: AppColors.textMuted,
+                  size: 20,
+                ),
+              ],
+            ],
           ),
         ),
       ),
@@ -519,7 +490,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.receipt_long_rounded, size: 72, color: AppColors.textMuted),
+          Icon(Icons.receipt_long, size: 64, color: AppColors.textMuted),
           const SizedBox(height: 16),
           Text(
             "No Saved Sales",

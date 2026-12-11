@@ -29,17 +29,16 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textResult),
+          icon: Icon(Icons.arrow_back, color: AppColors.textResult),
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: Container(
-        decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: Container(
+            color: AppColors.card,
             child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
@@ -48,7 +47,7 @@ class SettingsScreen extends StatelessWidget {
                     style: TextStyle(
                       color: AppColors.textResult,
                       fontSize: 15.5,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   trailing: _ThemePillSwitch(
@@ -66,7 +65,7 @@ class SettingsScreen extends StatelessWidget {
                     style: TextStyle(
                       color: AppColors.textResult,
                       fontSize: 15.5,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   trailing: _LanguagePillSwitch(
@@ -128,7 +127,7 @@ class _ThemePillSwitch extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 5),
                     child: Icon(
-                      Icons.light_mode_rounded,
+                      Icons.light_mode_outlined,
                       size: 13,
                       color: AppColors.textMuted.withAlpha(isLight ? 0 : 140),
                     ),
@@ -136,7 +135,7 @@ class _ThemePillSwitch extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(right: 5),
                     child: Icon(
-                      Icons.dark_mode_rounded,
+                      Icons.dark_mode_outlined,
                       size: 13,
                       color: AppColors.textMuted.withAlpha(isLight ? 140 : 0),
                     ),
@@ -153,17 +152,11 @@ class _ThemePillSwitch extends StatelessWidget {
                   height: 26,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isLight ? AppColors.brand : AppColors.cardTop,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.shadowColorLight,
-                        blurRadius: 4,
-                        offset: const Offset(0, 1.5),
-                      ),
-                    ],
+                    color: isLight ? AppColors.brand : AppColors.card,
+                    border: isLight ? null : Border.all(color: AppColors.border),
                   ),
                   child: Icon(
-                    isLight ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                    isLight ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                     size: 15,
                     color: isLight ? Colors.white : AppColors.brand,
                   ),
@@ -226,13 +219,6 @@ class _LanguagePillSwitch extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.brand,
                     borderRadius: BorderRadius.circular(999),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.shadowColorLight,
-                        blurRadius: 4,
-                        offset: const Offset(0, 1.5),
-                      ),
-                    ],
                   ),
                 ),
               ),

@@ -32,7 +32,7 @@ class CustomUnitsScreen extends StatelessWidget {
             style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold, fontSize: 18),
           ),
           leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textResult),
+            icon: Icon(Icons.arrow_back, color: AppColors.textResult),
             onPressed: () => Navigator.pop(context),
           ),
           bottom: TabBar(
@@ -40,19 +40,16 @@ class CustomUnitsScreen extends StatelessWidget {
             labelColor: AppColors.brand,
             unselectedLabelColor: AppColors.textExpression,
             tabs: const [
-              Tab(icon: Icon(Icons.inventory_2_rounded, size: 18), text: 'Packaging'),
-              Tab(icon: Icon(Icons.tune_rounded, size: 18), text: 'Custom Units'),
+              Tab(icon: Icon(Icons.inventory_2_outlined, size: 18), text: 'Packaging'),
+              Tab(icon: Icon(Icons.tune, size: 18), text: 'Custom Units'),
             ],
           ),
         ),
-        body: Container(
-          decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
-          child: TabBarView(
-            children: [
-              _buildPackagingTab(context, provider),
-              _buildCustomUnitsTab(context, provider),
-            ],
-          ),
+        body: TabBarView(
+          children: [
+            _buildPackagingTab(context, provider),
+            _buildCustomUnitsTab(context, provider),
+          ],
         ),
       ),
     );
@@ -73,9 +70,9 @@ class CustomUnitsScreen extends StatelessWidget {
                     backgroundColor: AppColors.brand,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
-                  icon: const Icon(Icons.add_box_rounded),
+                  icon: const Icon(Icons.add),
                   label: const Text(
                     'Add Packaging Rule (e.g. 1 box = 24 pcs)',
                     style: TextStyle(fontWeight: FontWeight.bold),
@@ -96,23 +93,18 @@ class CustomUnitsScreen extends StatelessWidget {
                         ),
                       ),
                     )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(12),
-                      itemCount: provider.customPackaging.length,
-                      itemBuilder: (context, index) {
-                        final pkg = provider.customPackaging[index];
-                        return Container(
-                          margin: const EdgeInsets.symmetric(vertical: 4),
-                          decoration: BoxDecoration(
-                            gradient: AppColors.cardGradient,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.highlightBorder),
-                          ),
-                          child: ListTile(
-                            leading: const Icon(Icons.inventory_2_rounded, color: AppColors.brand),
+                  : Container(
+                      color: AppColors.card,
+                      child: ListView.separated(
+                        itemCount: provider.customPackaging.length,
+                        separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border),
+                        itemBuilder: (context, index) {
+                          final pkg = provider.customPackaging[index];
+                          return ListTile(
+                            leading: Icon(Icons.inventory_2_outlined, color: AppColors.brand),
                             title: Text(
                               pkg.name,
-                              style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w600),
                             ),
                             subtitle: Text(
                               '1 ${pkg.parentUnit} = ${pkg.quantity} ${pkg.childUnit}',
@@ -122,11 +114,11 @@ class CustomUnitsScreen extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
-                                  icon: const Icon(Icons.edit_outlined, color: AppColors.brand, size: 20),
+                                  icon: Icon(Icons.edit_outlined, color: AppColors.brand, size: 20),
                                   onPressed: () => _showPackagingDialog(context, provider, existing: pkg),
                                 ),
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
+                                  icon: Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
                                   onPressed: () {
                                     if (pkg.id != null) {
                                       provider.deleteCustomPackaging(pkg.id!);
@@ -135,9 +127,9 @@ class CustomUnitsScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
             ),
           ],
@@ -161,9 +153,9 @@ class CustomUnitsScreen extends StatelessWidget {
                     backgroundColor: AppColors.saveKey,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
-                  icon: const Icon(Icons.add_circle_rounded),
+                  icon: const Icon(Icons.add),
                   label: const Text(
                     'Add Custom Unit',
                     style: TextStyle(fontWeight: FontWeight.bold),
@@ -180,40 +172,35 @@ class CustomUnitsScreen extends StatelessWidget {
                         style: TextStyle(color: AppColors.textMuted, fontSize: 14),
                       ),
                     )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(12),
-                      itemCount: provider.customUnits.length,
-                      itemBuilder: (context, index) {
-                        final unit = provider.customUnits[index];
-                        final cat = UnitDefinitions.categoryFromName(unit.category);
-                        return Container(
-                          margin: const EdgeInsets.symmetric(vertical: 4),
-                          decoration: BoxDecoration(
-                            gradient: AppColors.cardGradient,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.highlightBorder),
-                          ),
-                          child: ListTile(
-                            leading: Icon(cat?.icon ?? Icons.tune_rounded, color: AppColors.saveKey),
+                  : Container(
+                      color: AppColors.card,
+                      child: ListView.separated(
+                        itemCount: provider.customUnits.length,
+                        separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border),
+                        itemBuilder: (context, index) {
+                          final unit = provider.customUnits[index];
+                          final cat = UnitDefinitions.categoryFromName(unit.category);
+                          return ListTile(
+                            leading: Icon(cat?.icon ?? Icons.tune, color: AppColors.saveKey),
                             title: Text(
                               '${unit.name} (${unit.symbol})',
-                              style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w600),
                             ),
                             subtitle: Text(
                               '${cat != null ? AppStrings.categoryName(cat.id, cat.name) : unit.category} • 1 ${unit.symbol} = ${unit.conversionFactor} ${unit.baseUnit}',
                               style: TextStyle(color: AppColors.textExpression, fontSize: 12),
                             ),
                             trailing: IconButton(
-                              icon: const Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
+                              icon: Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
                               onPressed: () {
                                 if (unit.id != null) {
                                   provider.deleteCustomUnit(unit.id!);
                                 }
                               },
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
             ),
           ],
@@ -259,7 +246,7 @@ class CustomUnitsScreen extends StatelessWidget {
                 _dlgField(childCtrl, 'Child Unit (e.g. pcs, box)'),
                 if (errorMsg != null) ...[
                   const SizedBox(height: 10),
-                  Text(errorMsg!, style: const TextStyle(color: AppColors.iosRed, fontSize: 12)),
+                  Text(errorMsg!, style: TextStyle(color: AppColors.iosRed, fontSize: 12)),
                 ],
               ],
             ),
@@ -267,7 +254,7 @@ class CustomUnitsScreen extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('CANCEL', style: TextStyle(color: AppColors.brand)),
+              child: Text('CANCEL', style: TextStyle(color: AppColors.brand)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.brand, foregroundColor: Colors.white),
@@ -357,7 +344,7 @@ class CustomUnitsScreen extends StatelessWidget {
                   ),
                   if (errorMsg != null) ...[
                     const SizedBox(height: 10),
-                    Text(errorMsg!, style: const TextStyle(color: AppColors.iosRed, fontSize: 12)),
+                    Text(errorMsg!, style: TextStyle(color: AppColors.iosRed, fontSize: 12)),
                   ],
                 ],
               ),
@@ -365,7 +352,7 @@ class CustomUnitsScreen extends StatelessWidget {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('CANCEL', style: TextStyle(color: AppColors.brand)),
+                child: Text('CANCEL', style: TextStyle(color: AppColors.brand)),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: AppColors.saveKey, foregroundColor: Colors.white),

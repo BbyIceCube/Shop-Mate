@@ -59,13 +59,13 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text("CANCEL", style: TextStyle(color: AppColors.brand)),
+            child: Text("CANCEL", style: TextStyle(color: AppColors.brand)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.iosRed,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text("DELETE"),
@@ -96,13 +96,13 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text("CANCEL", style: TextStyle(color: AppColors.brand)),
+            child: Text("CANCEL", style: TextStyle(color: AppColors.brand)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.iosRed,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text("DELETE ALL"),
@@ -141,90 +141,83 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
           ),
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textResult),
+          icon: Icon(Icons.arrow_back, color: AppColors.textResult),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           if (sales.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.delete_sweep_rounded, color: AppColors.iosRed),
+              icon: Icon(Icons.delete_sweep_outlined, color: AppColors.iosRed),
               tooltip: "Delete Day Sales",
               onPressed: () => _confirmDeleteDate(context, historyProvider),
             ),
         ],
       ),
-      body: Container(
-        decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
-        child: historyProvider.isLoading
-            ? const Center(child: CircularProgressIndicator(color: AppColors.brand))
-            : sales.isEmpty
-                ? Center(
-                    child: Text(
-                      "No sales for this date",
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 15),
-                    ),
-                  )
-                : Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 680),
-                      child: Column(
-                        children: [
-                          // Daily summary header
-                          Container(
-                            margin: const EdgeInsets.fromLTRB(12, 12, 12, 6),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            decoration: BoxDecoration(
-                              gradient: AppColors.cardGradient,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: AppColors.highlightBorder),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.shadowColorLight,
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      AppStrings.saleCountText(sales.length),
-                                      style: TextStyle(
-                                        color: AppColors.textExpression,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerRight,
-                                        child: Text(
-                                          "${AppStrings.total}: ${FormatNumber.fromMinorUnits(totalMinor)}",
-                                          style: TextStyle(
-                                            color: AppColors.saveKey,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+      body: historyProvider.isLoading
+          ? Center(child: CircularProgressIndicator(color: AppColors.brand))
+          : sales.isEmpty
+              ? Center(
+                  child: Text(
+                    "No sales for this date",
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 15),
+                  ),
+                )
+              : Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 680),
+                    child: Column(
+                      children: [
+                        // Daily summary strip
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: AppColors.card,
+                            border: Border(
+                              bottom: BorderSide(color: AppColors.border, width: 1),
                             ),
                           ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                AppStrings.saleCountText(sales.length),
+                                style: TextStyle(
+                                  color: AppColors.textExpression,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    "${AppStrings.total}: ${FormatNumber.fromMinorUnits(totalMinor)}",
+                                    style: TextStyle(
+                                      color: AppColors.saveKey,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
 
-                          // List of sales numbers for this date
-                          Expanded(
-                            child: ListView.builder(
-                              padding: const EdgeInsets.only(top: 4, bottom: 24),
+                        // List of sales numbers for this date
+                        Expanded(
+                          child: Container(
+                            color: AppColors.card,
+                            child: ListView.separated(
                               itemCount: sales.length,
+                              separatorBuilder: (_, _) => Divider(
+                                height: 1,
+                                indent: 16,
+                                endIndent: 16,
+                                color: AppColors.border,
+                              ),
                               itemBuilder: (context, index) {
                                 final item = sales[index];
                                 return HistoryTile(
@@ -249,11 +242,11 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
                               },
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-      ),
+                ),
     );
   }
 }
