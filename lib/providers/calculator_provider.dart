@@ -463,6 +463,15 @@ class CalculatorProvider extends ChangeNotifier {
       }
     }
 
+    final cleanedExpr = CalculatorEngine.trimTrailingOperators(_expression);
+    if (cleanedExpr.isEmpty) {
+      _expression = "";
+      _result = "0";
+      showWarning("Enter a calculation first");
+      return;
+    }
+    _expression = cleanedExpr;
+
     final evaluated = CalculatorEngine.evaluate(_expression);
     _result = evaluated;
     _hasEvaluated = true;
@@ -530,20 +539,18 @@ class CalculatorProvider extends ChangeNotifier {
     final cMinor = pMinor != null ? pMinor - FormatNumber.toMinorUnits(_result) : null;
     final key = _buildBillKey(expressionToSave, _result, pMinor, cMinor);
 
-    if (_lastSavedKey == key && _editingItem != null) {
-      _showFeedback("Bill Saved ✓");
-      return;
-    }
-
-    final model = HistoryModel(
-      expression: expressionToSave,
-      result: _result,
-      paidMinor: pMinor,
-      changeMinor: cMinor,
-      createdAt: DateTime.now(),
-    );
-
     try {
+      if (_editingItem != null && _editingItem!.id != null && _lastSavedKey == key) {
+        final stillExists = await _dbHelper.existsById(_editingItem!.id!);
+        if (stillExists) {
+          _showFeedback("Bill Saved ✓");
+          return;
+        }
+        _editingItem = null;
+        _lastSavedKey = null;
+      }
+
+      var saved = false;
       if (_editingItem != null && _editingItem!.id != null) {
         final updated = _editingItem!.copyWith(
           expression: expressionToSave,
@@ -552,10 +559,22 @@ class CalculatorProvider extends ChangeNotifier {
           changeMinor: cMinor,
           clearPaymentDetails: pMinor == null,
         );
-        await _dbHelper.update(updated);
-        _editingItem = updated;
-        _lastSavedKey = key;
-      } else {
+        final rowsUpdated = await _dbHelper.update(updated);
+        if (rowsUpdated > 0) {
+          _editingItem = updated;
+          _lastSavedKey = key;
+          saved = true;
+        }
+      }
+
+      if (!saved) {
+        final model = HistoryModel(
+          expression: expressionToSave,
+          result: _result,
+          paidMinor: pMinor,
+          changeMinor: cMinor,
+          createdAt: DateTime.now(),
+        );
         final insertedId = await _dbHelper.insert(model);
         _editingItem = model.copyWith(id: insertedId);
         _lastSavedKey = key;
@@ -660,6 +679,22 @@ class CalculatorProvider extends ChangeNotifier {
     _memoryTerms.clear();
     _isEditingMemory = false;
     _showFeedback("Memory Cleared");
+  }
+
+  /// Clears active bill tracking if deleted from History, then refreshes recent bills.
+  Future<void> onExternalDelete({
+    int? deletedId,
+    int? deletedDateKey,
+    bool deletedAll = false,
+  }) async {
+    final shouldClear = deletedAll ||
+        (deletedId != null && _editingItem?.id == deletedId) ||
+        (deletedDateKey != null && _editingItem?.dateKey == deletedDateKey);
+    if (shouldClear) {
+      _editingItem = null;
+      _lastSavedKey = null;
+    }
+    await loadRecentSaved();
   }
 
   /// Restores a previously saved calculation into the active calculator for editing.

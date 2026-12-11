@@ -114,7 +114,7 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
     if (confirmed == true && context.mounted) {
       await provider.deleteByDate(widget.dateKey);
       if (context.mounted) {
-        context.read<CalculatorProvider>().loadRecentSaved();
+        context.read<CalculatorProvider>().onExternalDelete(deletedDateKey: widget.dateKey);
         Navigator.pop(context);
       }
     }
@@ -239,7 +239,9 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
                                     if (item.id != null) {
                                       await historyProvider.deleteOne(item.id!);
                                       if (context.mounted) {
-                                        context.read<CalculatorProvider>().loadRecentSaved();
+                                        context.read<CalculatorProvider>().onExternalDelete(
+                                              deletedId: item.id,
+                                            );
                                       }
                                     }
                                   },

@@ -10,8 +10,22 @@ class AppStrings {
   static String get viewHistory => isMyanmar ? 'မှတ်တမ်းကြည့်ရန်' : 'View History';
   static String get saleHistory => isMyanmar ? 'အရောင်းမှတ်တမ်း' : 'Sale History';
   static String get clearAllHistory => isMyanmar ? 'မှတ်တမ်းအကုန်ဖျက်ရန်' : 'Clear All History';
+  static String get searchByDate => isMyanmar ? 'ရက်စွဲဖြင့်ရှာရန်' : 'Search by date';
   static String get today => isMyanmar ? 'ယနေ့' : 'Today';
+  static String get yesterday => isMyanmar ? 'မနေ့' : 'Yesterday';
   static String get total => isMyanmar ? 'စုစုပေါင်း' : 'Total';
+
+  static const Map<int, String> _myanmarWeekdays = {
+    DateTime.monday: 'တနင်္လာနေ့',
+    DateTime.tuesday: 'အင်္ဂါနေ့',
+    DateTime.wednesday: 'ဗုဒ္ဓဟူးနေ့',
+    DateTime.thursday: 'ကြာသပတေးနေ့',
+    DateTime.friday: 'သောကြာနေ့',
+    DateTime.saturday: 'စနေနေ့',
+    DateTime.sunday: 'တနင်္ဂနွေနေ့',
+  };
+
+  static String weekdayName(int weekday) => _myanmarWeekdays[weekday] ?? '';
   static String get deleteRecord => isMyanmar ? 'မှတ်တမ်းဖျက်ရန်' : 'Delete record';
   static String get savedResults => isMyanmar ? 'နောက်ဆုံးမှတ်တမ်း' : 'Saved Results';
   static String get paid => isMyanmar ? 'ပေးငွေ' : 'Paid';

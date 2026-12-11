@@ -324,6 +324,24 @@ class DatabaseHelper {
     );
   }
 
+  /// Returns `true` if a calculation record with [id] still exists in storage.
+  Future<bool> existsById(int id) async {
+    if (kIsWeb) {
+      await _initWebStorage();
+      return _webHistory.any((item) => item.id == id);
+    }
+
+    final db = await database;
+    final rows = await db!.query(
+      _tableName,
+      columns: ['id'],
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
   /// Inserts multiple calculation records in a single transaction batch.
   Future<void> insertBatch(List<HistoryModel> items) async {
     if (items.isEmpty) return;

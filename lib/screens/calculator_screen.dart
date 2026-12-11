@@ -276,12 +276,16 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.groups_rounded, color: AppColors.textMuted, size: 18),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2.0),
+                    child: Icon(Icons.groups_rounded, color: AppColors.textMuted, size: 18),
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      "Group Info\nTap or share your group details to customize",
+                      "Shop Mate : Quick bill calculator for small shops. Ask, share, and help each other!",
                       style: TextStyle(
                         color: AppColors.textMuted,
                         fontSize: 12,

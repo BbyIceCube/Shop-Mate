@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shop_calculator/database/database_helper.dart';
 import 'package:shop_calculator/main.dart';
+import 'package:shop_calculator/models/history_model.dart';
 import 'package:shop_calculator/providers/calculator_provider.dart';
 import 'package:shop_calculator/providers/theme_provider.dart';
 import 'package:shop_calculator/screens/calculator_screen.dart';
@@ -403,7 +404,7 @@ void main() {
     expect(find.text('Light Theme'), findsNothing);
 
     final settingsTileFinder = find.byKey(const Key('drawer_settings_tile'));
-    final footerFinder = find.textContaining('Group Info');
+    final footerFinder = find.textContaining('Shop Mate : Quick bill calculator');
     expect(settingsTileFinder, findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
     expect(footerFinder, findsOneWidget);
@@ -614,24 +615,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ပေးငွေ'), findsOneWidget);
 
-    // Open Sale History -> verify Myanmar titles, Today, Total, sales, Clear All, Delete record
+    // Open Sale History -> verify Myanmar titles, Today, Yesterday, weekdays, Total, sales, Clear All, Delete record
+    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    await DatabaseHelper.instance.insert(
+      HistoryModel(expression: '50', result: '50', createdAt: yesterday),
+    );
+    expect(AppStrings.yesterday, 'မနေ့');
+    expect(AppStrings.weekdayName(DateTime.monday), 'တနင်္လာနေ့');
+    expect(AppStrings.weekdayName(DateTime.tuesday), 'အင်္ဂါနေ့');
+    expect(AppStrings.weekdayName(DateTime.wednesday), 'ဗုဒ္ဓဟူးနေ့');
+    expect(AppStrings.weekdayName(DateTime.thursday), 'ကြာသပတေးနေ့');
+    expect(AppStrings.weekdayName(DateTime.friday), 'သောကြာနေ့');
+    expect(AppStrings.weekdayName(DateTime.saturday), 'စနေနေ့');
+    expect(AppStrings.weekdayName(DateTime.sunday), 'တနင်္ဂနွေနေ့');
+
     await tester.pump(const Duration(seconds: 3));
     await tester.tap(find.byIcon(Icons.history_rounded));
     await tester.pumpAndSettle();
     expect(find.text('အရောင်းမှတ်တမ်း'), findsOneWidget);
     expect(find.byTooltip('မှတ်တမ်းအကုန်ဖျက်ရန်'), findsOneWidget);
     expect(find.textContaining('ယနေ့'), findsOneWidget);
-    expect(find.text('1 အရောင်း'), findsOneWidget);
+    expect(find.textContaining('မနေ့'), findsOneWidget);
+    expect(find.text('1 အရောင်း'), findsNWidgets(2));
     expect(find.text('စုစုပေါင်း: 100'), findsOneWidget);
 
-    await tester.tap(find.text('1 အရောင်း'));
+    await tester.tap(find.text('စုစုပေါင်း: 100'));
     await tester.pumpAndSettle();
     expect(find.text('1 အရောင်း'), findsOneWidget);
     expect(find.text('စုစုပေါင်း: 100'), findsOneWidget);
     expect(find.byTooltip('မှတ်တမ်းဖျက်ရန်'), findsOneWidget);
 
     // Return to main screen and open Unit Converter -> verify Myanmar categories & units
-    Navigator.of(tester.element(find.text('1 အရောင်း'))).popUntil((r) => r.isFirst);
+    Navigator.of(tester.element(find.text('စုစုပေါင်း: 100'))).popUntil((r) => r.isFirst);
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.menu_rounded));
     await tester.pumpAndSettle();
@@ -702,6 +717,174 @@ void main() {
     await tester.tap(find.byKey(const Key('settings_language_toggle')));
     await tester.pumpAndSettle();
     expect(AppStrings.isMyanmar, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Pressing = re-saves the displayed sale if it was deleted from History',
+      (WidgetTester tester) async {
+    await DatabaseHelper.instance.deleteAll();
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
+
+    // 1. Save 100+200 = 300
+    for (final label in ['1', '00', '+', '2', '00', '=']) {
+      await tester.tap(find.text(label));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    final calc = tester.element(find.byType(CalculatorScreen)).read<CalculatorProvider>();
+    expect(calc.recentSaved.length, 1);
+    expect(calc.recentSaved.first.id, isNotNull);
+    expect((await DatabaseHelper.instance.getAll()).length, 1);
+
+    // 2. Delete this sale inside History -> Date Sales Detail
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 sale'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('DELETE'));
+    await tester.pumpAndSettle();
+
+    expect((await DatabaseHelper.instance.getAll()).isEmpty, isTrue);
+
+    // 3. Return to Calculator (still showing 100+200 = 300) and tap '=' again
+    Navigator.of(tester.element(find.text('No sales for this date'))).popUntil((r) => r.isFirst);
+    await tester.pumpAndSettle();
+    expect(calc.expression, '100+200');
+    expect(calc.recentSaved.isEmpty, isTrue);
+
+    await tester.tap(find.text('='));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bill Saved ✓'), findsOneWidget);
+    final savedAfter = await DatabaseHelper.instance.getAll();
+    expect(savedAfter.length, 1);
+    expect(savedAfter.first.expression, '100+200');
+    expect(savedAfter.first.result, '300');
+    expect(savedAfter.first.id, isNotNull);
+
+    // 4. Even if deleted directly from DB and edited (+50 =), fallback inserts a new row
+    await DatabaseHelper.instance.deleteAll();
+    await tester.tap(find.text('+'));
+    await tester.tap(find.text('5'));
+    await tester.tap(find.text('0').last);
+    await tester.tap(find.text('='));
+    await tester.pumpAndSettle();
+
+    final savedAfterEdit = await DatabaseHelper.instance.getAll();
+    expect(savedAfterEdit.length, 1);
+    expect(savedAfterEdit.first.result, '350');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Pressing = removes trailing operator before saving to history',
+      (WidgetTester tester) async {
+    await DatabaseHelper.instance.deleteAll();
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
+
+    final calc = tester.element(find.byType(CalculatorScreen)).read<CalculatorProvider>();
+    calc.allClear();
+    await tester.pump();
+
+    for (final label in ['8', '0', '+', '9', '0', '+', '=']) {
+      await tester.tap(label == '0' ? find.text('0').last : find.text(label));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    expect(calc.expression, '80+90');
+    expect(calc.result, '170');
+    expect(calc.recentSaved.first.expression, '80+90');
+
+    final rows = await DatabaseHelper.instance.getAll();
+    expect(rows.length, 1);
+    expect(rows.first.expression, '80+90');
+    expect(rows.first.result, '170');
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 sale'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('80+90 '), findsOneWidget);
+    expect(find.textContaining('80+90+'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Sale History calendar search pins searched date on top above recent days',
+      (WidgetTester tester) async {
+    await DatabaseHelper.instance.deleteAll();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day, 12);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final olderDate = today.subtract(const Duration(days: 4));
+
+    await DatabaseHelper.instance.insertBatch([
+      HistoryModel(expression: '300', result: '300', createdAt: today),
+      HistoryModel(expression: '200', result: '200', createdAt: yesterday),
+      HistoryModel(expression: '100', result: '100', createdAt: olderDate),
+    ]);
+
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.history_rounded));
+    await tester.pumpAndSettle();
+
+    // Initially ordered most recent first: Today (300) -> Yesterday (200) -> olderDate (100)
+    expect(
+      tester.getTopLeft(find.text('Total: 300')).dy,
+      lessThan(tester.getTopLeft(find.text('Total: 200')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('Total: 200')).dy,
+      lessThan(tester.getTopLeft(find.text('Total: 100')).dy),
+    );
+
+    // Open compact calendar date picker from AppBar
+    final calendarBtn = find.byKey(const Key('history_date_search_button'));
+    expect(calendarBtn, findsOneWidget);
+    await tester.tap(calendarBtn);
+    await tester.pumpAndSettle();
+
+    final pickerFinder = find.byKey(const Key('compact_date_picker_box'));
+    expect(pickerFinder, findsOneWidget);
+    final pickerSize = tester.getSize(pickerFinder);
+    expect(pickerSize.width, lessThanOrEqualTo(300));
+    expect(pickerSize.height, lessThan(400));
+
+    if (olderDate.month != today.month) {
+      await tester.tap(find.byTooltip('Previous month'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text('${olderDate.day}').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    // Searched date (Total: 100) now appears on top, followed by most recent days (300 -> 200)
+    expect(
+      tester.getTopLeft(find.text('Total: 100')).dy,
+      lessThan(tester.getTopLeft(find.text('Total: 300')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('Total: 300')).dy,
+      lessThan(tester.getTopLeft(find.text('Total: 200')).dy),
+    );
+
+    // Clearing the searched date restores normal descending order
+    await tester.tap(find.byKey(const Key('clear_date_search')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.text('Total: 300')).dy,
+      lessThan(tester.getTopLeft(find.text('Total: 100')).dy),
+    );
     expect(tester.takeException(), isNull);
   });
 }

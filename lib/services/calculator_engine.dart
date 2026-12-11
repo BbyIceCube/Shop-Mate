@@ -17,7 +17,7 @@ class CalculatorEngine {
         .replaceAll('/', '÷');
 
     // 2. Trim trailing operators (e.g. "150 + 200 +" -> "150 + 200")
-    sanitized = _trimTrailingOperators(sanitized);
+    sanitized = trimTrailingOperators(sanitized);
     if (sanitized.isEmpty) return "0";
 
     // 3. Tokenize into numbers and operators
@@ -40,16 +40,24 @@ class CalculatorEngine {
     }
   }
 
-  static String _trimTrailingOperators(String expr) {
-    while (expr.isNotEmpty) {
-      final lastChar = expr[expr.length - 1];
-      if (lastChar == '+' || lastChar == '-' || lastChar == '×' || lastChar == '÷' || lastChar == '.') {
-        expr = expr.substring(0, expr.length - 1);
+  /// Strips trailing incomplete operators or decimal points (`+`, `-`, `×`, `÷`, `.`).
+  static String trimTrailingOperators(String expr) {
+    var result = expr.trim();
+    while (result.isNotEmpty) {
+      final lastChar = result[result.length - 1];
+      if (lastChar == '+' ||
+          lastChar == '-' ||
+          lastChar == '×' ||
+          lastChar == '÷' ||
+          lastChar == '*' ||
+          lastChar == '/' ||
+          lastChar == '.') {
+        result = result.substring(0, result.length - 1);
       } else {
         break;
       }
     }
-    return expr;
+    return result;
   }
 
   /// Tokenizes expression string into a sequence of numbers and operator strings.
