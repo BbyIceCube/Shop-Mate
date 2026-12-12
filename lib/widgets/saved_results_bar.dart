@@ -48,10 +48,10 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
     context.watch<LanguageProvider>();
     if (widget.recentSaved.isEmpty) {
       return Align(
-        alignment: Alignment.bottomRight,
+        alignment: Alignment.topRight,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: Alignment.bottomRight,
+          alignment: Alignment.topRight,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
@@ -59,9 +59,10 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
               Text(
                 AppStrings.savedResults,
                 style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.textMuted,
+                  letterSpacing: 0.3,
                 ),
               ),
               const SizedBox(height: 2),
@@ -87,6 +88,8 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
         final availableListHeight = hasBounded
             ? (constraints.maxHeight - headerHeight).clamp(0.0, double.infinity)
             : rowHeight * 4;
+        final totalContentHeight = widget.recentSaved.length * rowHeight;
+        final overflows = totalContentHeight > availableListHeight;
         final visibleCapacity = (availableListHeight / rowHeight).floor();
         final showThumb = widget.recentSaved.length > (visibleCapacity > 0 ? visibleCapacity : 3);
 
@@ -98,7 +101,7 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
           child: SingleChildScrollView(
             key: const Key('saved_results_scroll'),
             controller: _scrollController,
-            reverse: true,
+            reverse: overflows,
             physics: const ClampingScrollPhysics(),
             padding: EdgeInsets.only(right: showThumb ? 7.0 : 0.0),
             child: Column(
@@ -171,7 +174,7 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
               Expanded(
                 child: Align(
                   key: const Key('saved_results_viewport'),
-                  alignment: Alignment.bottomRight,
+                  alignment: Alignment.topRight,
                   child: scrollable,
                 ),
               )

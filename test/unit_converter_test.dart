@@ -291,4 +291,30 @@ void main() {
     await tester.scrollUntilVisible(find.text('Area'), 200, scrollable: mainScroll);
     expect(find.text('Area'), findsOneWidget);
   });
+
+  testWidgets('Currency page blurs content and displays unavailable notice',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unit converter'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Currency'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    expect(find.text('This page is unavailable.'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Weight'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.text('This page is unavailable.'), findsNothing);
+  });
 }

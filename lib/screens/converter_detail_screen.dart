@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -248,156 +250,219 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
             ),
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
-            padding: const EdgeInsets.all(14),
-            children: [
-              if (category.id == UnitCategoryId.currency)
-                _buildCurrencyStatusBar(context, provider),
+      body: _buildBodyWithOptionalCurrencyBlur(
+        isCurrency: category.id == UnitCategoryId.currency,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: ListView(
+              padding: const EdgeInsets.all(14),
+              children: [
+                if (category.id == UnitCategoryId.currency)
+                  _buildCurrencyStatusBar(context, provider),
 
-              // FROM Card
-              _buildInputCard(
-                context: context,
-                provider: provider,
-                units: units,
-                fromUnit: fromUnit,
-              ),
+                // FROM Card
+                _buildInputCard(
+                  context: context,
+                  provider: provider,
+                  units: units,
+                  fromUnit: fromUnit,
+                ),
 
-              // SWAP Button
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Center(
-                  child: Material(
-                    color: AppColors.card,
-                    shape: CircleBorder(side: BorderSide(color: AppColors.border)),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => provider.swapUnits(),
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: Icon(Icons.swap_vert, color: AppColors.brand, size: 24),
+                // SWAP Button
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Center(
+                    child: Material(
+                      color: AppColors.card,
+                      shape: CircleBorder(side: BorderSide(color: AppColors.border)),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => provider.swapUnits(),
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Icon(Icons.swap_vert, color: AppColors.brand, size: 24),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
 
-              // TO Card
-              _buildOutputCard(
-                context: context,
-                provider: provider,
-                units: units,
-                toUnit: toUnit,
-              ),
-
-              const SizedBox(height: 18),
-
-              // ALL UNITS BREAKDOWN Header
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'All Units',
-                      style: TextStyle(
-                        color: AppColors.textExpression,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      '${allResults.length}',
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 12),
-                    ),
-                  ],
+                // TO Card
+                _buildOutputCard(
+                  context: context,
+                  provider: provider,
+                  units: units,
+                  toUnit: toUnit,
                 ),
-              ),
 
-              // Multi-unit result rows
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Column(
-                  children: List.generate(allResults.length, (idx) {
-                    final row = allResults[idx];
-                    final isTarget = row.unit.id == toUnit.id;
-                    return Column(
-                      children: [
-                        if (idx > 0) Divider(height: 1, color: AppColors.border),
-                        ListTile(
-                          dense: true,
-                          tileColor: isTarget ? AppColors.brand.withAlpha(14) : null,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-                          onTap: () {
-                            provider.setToUnit(row.unit.id);
-                          },
-                          title: Row(
-                            children: [
-                              SizedBox(
-                                width: 48,
-                                child: Text(
-                                  row.unit.symbol,
-                                  style: TextStyle(
-                                    color: isTarget ? AppColors.brand : AppColors.textExpression,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  AppStrings.unitName(row.unit),
-                                  style: TextStyle(
-                                    color: AppColors.textResult,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                row.formattedValue,
-                                style: TextStyle(
-                                  color: isTarget ? AppColors.brand : AppColors.textResult,
-                                  fontSize: 15.5,
-                                  fontWeight: FontWeight.bold,
-                                  fontFeatures: const [FontFeature.tabularFigures()],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              IconButton(
-                                icon: Icon(Icons.copy, size: 16, color: AppColors.textMuted),
-                                padding: EdgeInsets.zero,
-                                constraints: const BoxConstraints(),
-                                visualDensity: VisualDensity.compact,
-                                tooltip: 'Copy value',
-                                onPressed: () => _copyText(context, row.formattedValue, row.unit.symbol),
-                              ),
-                            ],
-                          ),
+                const SizedBox(height: 18),
+
+                // ALL UNITS BREAKDOWN Header
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'All Units',
+                        style: TextStyle(
+                          color: AppColors.textExpression,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
                         ),
-                      ],
-                    );
-                  }),
+                      ),
+                      Text(
+                        '${allResults.length}',
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
-            ],
+
+                // Multi-unit result rows
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.card,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    children: List.generate(allResults.length, (idx) {
+                      final row = allResults[idx];
+                      final isTarget = row.unit.id == toUnit.id;
+                      return Column(
+                        children: [
+                          if (idx > 0) Divider(height: 1, color: AppColors.border),
+                          ListTile(
+                            dense: true,
+                            tileColor: isTarget ? AppColors.brand.withAlpha(14) : null,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                            onTap: () {
+                              provider.setToUnit(row.unit.id);
+                            },
+                            title: Row(
+                              children: [
+                                SizedBox(
+                                  width: 48,
+                                  child: Text(
+                                    row.unit.symbol,
+                                    style: TextStyle(
+                                      color: isTarget ? AppColors.brand : AppColors.textExpression,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    AppStrings.unitName(row.unit),
+                                    style: TextStyle(
+                                      color: AppColors.textResult,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  row.formattedValue,
+                                  style: TextStyle(
+                                    color: isTarget ? AppColors.brand : AppColors.textResult,
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.bold,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  icon: Icon(Icons.copy, size: 16, color: AppColors.textMuted),
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                  visualDensity: VisualDensity.compact,
+                                  tooltip: 'Copy value',
+                                  onPressed: () => _copyText(context, row.formattedValue, row.unit.symbol),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    }),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildBodyWithOptionalCurrencyBlur({
+    required bool isCurrency,
+    required Widget child,
+  }) {
+    if (!isCurrency) return child;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        AbsorbPointer(child: child),
+        Positioned.fill(
+          child: ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+              child: Container(
+                color: AppColors.surface.withAlpha(140),
+              ),
+            ),
+          ),
+        ),
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 340),
+              child: Material(
+                color: AppColors.card,
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: AppColors.border),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.info_outline, color: AppColors.brand, size: 32),
+                      const SizedBox(height: 12),
+                      Text(
+                        'This page is unavailable.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.textResult,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

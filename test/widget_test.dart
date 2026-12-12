@@ -563,6 +563,64 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('First saved results appear from top below Saved Results header on phone layout',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await DatabaseHelper.instance.deleteAll();
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
+
+    final calc = tester.element(find.byType(CalculatorScreen)).read<CalculatorProvider>();
+    calc.allClear();
+    await tester.pump();
+
+    // 1st saved bill from empty state appears right below 'Saved Results' header at the top
+    for (final ch in ['8', '0', '0', '+', '9', '0']) {
+      if (ch == '+') {
+        calc.appendOperator('+');
+      } else {
+        calc.appendDigit(ch);
+      }
+    }
+    await calc.evaluate();
+    await tester.pumpAndSettle();
+
+    final headerBottom = tester.getBottomLeft(find.text('Saved Results')).dy;
+    final firstResultTop = tester.getTopLeft(find.text('= 890')).dy;
+    final firstResultBottom = tester.getBottomLeft(find.text('= 890')).dy;
+    final viewportBottom =
+        tester.getBottomLeft(find.byKey(const Key('saved_results_viewport'))).dy;
+    expect(firstResultTop - headerBottom, lessThan(12));
+    expect(viewportBottom - firstResultBottom, greaterThan(40));
+
+    // 2nd saved bill stacks right below the 1st from the top downward
+    calc.allClear();
+    await tester.pump();
+    for (final ch in ['1', '0', '+', '5']) {
+      if (ch == '+') {
+        calc.appendOperator('+');
+      } else {
+        calc.appendDigit(ch);
+      }
+    }
+    await calc.evaluate();
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.text('= 890')).dy,
+      lessThan(tester.getTopLeft(find.text('= 15')).dy),
+    );
+    expect(
+      tester.getBottomLeft(find.text('= 15')).dy,
+      lessThan(viewportBottom - 20),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Percentage button evaluates discount/ratio and auto-saves on =',
       (WidgetTester tester) async {
     await DatabaseHelper.instance.deleteAll();
