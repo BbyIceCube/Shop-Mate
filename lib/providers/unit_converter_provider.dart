@@ -149,7 +149,7 @@ class UnitConverterProvider extends ChangeNotifier {
     _lastUsedUnits[category] = (fromId: _fromUnitId, toId: _toUnitId);
 
     if (category == UnitCategoryId.currency) {
-      refreshCurrencyRates(forceRefresh: false);
+      refreshCurrencyRates(forceRefresh: true);
     }
     notifyListeners();
   }

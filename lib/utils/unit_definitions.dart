@@ -333,7 +333,7 @@ class UnitDefinitions {
       UnitDefinition(id: 'mpg', name: 'Miles per Gallon (US)', symbol: 'MPG', category: UnitCategoryId.fuelEconomy, factorToBase: 1.0),
     ],
 
-    // N. Currency (Factor resolved dynamically from cached/live ExchangeRate-API USD rates)
+    // N. Currency (Factor resolved dynamically from cached/live Google Apps Script MMK rates)
     UnitCategoryId.currency: [
       UnitDefinition(id: 'THB', name: 'Thai Baht (Thailand)', symbol: 'THB', category: UnitCategoryId.currency, factorToBase: 1.0),
       UnitDefinition(id: 'CNY', name: 'Chinese Yuan (China)', symbol: 'CNY', category: UnitCategoryId.currency, factorToBase: 1.0),

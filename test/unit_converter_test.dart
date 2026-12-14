@@ -4,6 +4,7 @@ import 'package:shop_calculator/database/database_helper.dart';
 import 'package:shop_calculator/database/standard_database_helper.dart';
 import 'package:shop_calculator/main.dart';
 import 'package:shop_calculator/models/unit_model.dart';
+import 'package:shop_calculator/services/currency_service.dart';
 import 'package:shop_calculator/services/unit_converter_engine.dart';
 import 'package:shop_calculator/utils/unit_definitions.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -183,6 +184,68 @@ void main() {
         isNull,
       );
     });
+
+    test('CurrencyService parses Apps Script MMK-priced JSON into USD rates', () {
+      const samplePayload =
+          '[{"currency":"MMK","price":1,"updated":"2026-12-11T17:30:00.000Z"},'
+          '{"currency":"USD","price":5200,"updated":"2026-12-11T17:30:00.000Z"},'
+          '{"currency":"THB","price":157,"updated":"2026-12-11T17:30:00.000Z"},'
+          '{"currency":"SGD","price":4100,"updated":"2026-12-11T17:30:00.000Z"},'
+          '{"currency":"CNY","price":795,"updated":"2026-12-11T17:30:00.000Z"},'
+          '{"currency":"JPY","price":33,"updated":"2026-12-11T17:30:00.000Z"},'
+          '{"currency":"MYR","price":1288,"updated":"2026-12-11T17:30:00.000Z"},'
+          '{"currency":"GBP","price":6962,"updated":"2026-12-11T17:30:00.000Z"},'
+          '{"currency":"EUR","price":5845,"updated":"2026-12-11T17:30:00.000Z"}]';
+
+      final parsed = CurrencyService.parseRatesResponse(samplePayload);
+      expect(parsed, isNotNull);
+      final rates = parsed!.rates;
+      expect(
+        parsed.sourceUpdatedAt,
+        DateTime.parse('2026-12-11T17:30:00.000Z').toLocal(),
+      );
+      expect(rates['USD'], 1.0);
+      expect(rates['MMK'], closeTo(5200.0, 1e-9));
+      expect(rates['THB'], closeTo(5200.0 / 157.0, 1e-9));
+
+      final usd = _unit(UnitCategoryId.currency, 'USD');
+      final mmk = _unit(UnitCategoryId.currency, 'MMK');
+      final thb = _unit(UnitCategoryId.currency, 'THB');
+
+      expect(
+        UnitConverterEngine.convert(
+          value: 1,
+          category: UnitCategoryId.currency,
+          fromUnit: usd,
+          toUnit: mmk,
+          currencyRatesFromUsd: rates,
+        ),
+        closeTo(5200.0, 1e-9),
+      );
+      expect(
+        UnitConverterEngine.convert(
+          value: 10,
+          category: UnitCategoryId.currency,
+          fromUnit: thb,
+          toUnit: mmk,
+          currencyRatesFromUsd: rates,
+        ),
+        closeTo(1570.0, 1e-9),
+      );
+      expect(
+        UnitConverterEngine.convert(
+          value: 52000,
+          category: UnitCategoryId.currency,
+          fromUnit: mmk,
+          toUnit: usd,
+          currencyRatesFromUsd: rates,
+        ),
+        closeTo(10.0, 1e-9),
+      );
+
+      expect(CurrencyService.parseRatesPayload('[]'), isNull);
+      expect(CurrencyService.parseRatesPayload('{"error":"bad"}'), isNull);
+    });
   });
 
   group('Shopkeeper Packaging & Custom Units', () {
@@ -255,11 +318,13 @@ void main() {
         baseCurrency: 'USD',
         rates: {'USD': 1.0, 'MMK': 2100.0},
         updatedAt: DateTime(2026, 12, 1, 12, 0),
+        sourceUpdatedAt: DateTime(2026, 12, 12),
       );
       final cached = await db.getCachedExchangeRates('USD');
       expect(cached, isNotNull);
       expect(cached!.isFromCache, isTrue);
       expect(cached.rates['MMK'], 2100.0);
+      expect(cached.sourceUpdatedAt, DateTime(2026, 12, 12));
 
       await db.clearConversionHistory();
     });
@@ -356,10 +421,46 @@ void main() {
     expect(find.text('Area'), findsOneWidget);
   });
 
-  testWidgets('Currency page blurs content and displays unavailable notice',
+  testWidgets('Currency page is available and converts using saved rates',
       (WidgetTester tester) async {
+    final parsed = CurrencyService.parseRatesResponse(
+      '[{"currency":"MMK","price":1,"updated":"2026-12-11T17:30:00.000Z"},'
+      '{"currency":"USD","price":5200,"updated":"2026-12-11T17:30:00.000Z"},'
+      '{"currency":"THB","price":157,"updated":"2026-12-11T17:30:00.000Z"}]',
+    )!;
+    await DatabaseHelper.instance.saveExchangeRates(
+      baseCurrency: 'USD',
+      rates: parsed.rates,
+      updatedAt: DateTime.now(),
+      sourceUpdatedAt: parsed.sourceUpdatedAt,
+    );
+
     await tester.pumpWidget(const ShopCalculatorApp());
-    await tester.pump();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unit converter'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Currency'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.text('This page is unavailable.'), findsNothing);
+    expect(find.byTooltip('Refresh exchange rates'), findsOneWidget);
+    expect(find.text('Offline rates'), findsOneWidget);
+    expect(find.textContaining('Last updated:'), findsOneWidget);
+    expect(find.textContaining('12 Dec 2026'), findsOneWidget);
+    expect(find.text('5,200'), findsWidgets);
+  });
+
+  testWidgets('Currency page blurs with Turn on internet first when opened first time offline',
+      (WidgetTester tester) async {
+    await DatabaseHelper.instance.clearExchangeRates();
+
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
@@ -370,15 +471,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(BackdropFilter), findsOneWidget);
-    expect(find.text('This page is unavailable.'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.arrow_back));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Weight'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(BackdropFilter), findsNothing);
-    expect(find.text('This page is unavailable.'), findsNothing);
+    expect(find.text('Turn on internet first'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
   });
 }

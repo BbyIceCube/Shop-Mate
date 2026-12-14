@@ -264,12 +264,14 @@ class CachedExchangeRates {
   final String baseCurrency;
   final Map<String, double> rates;
   final DateTime updatedAt;
+  final DateTime? sourceUpdatedAt;
   final bool isFromCache;
 
   const CachedExchangeRates({
     required this.baseCurrency,
     required this.rates,
     required this.updatedAt,
+    this.sourceUpdatedAt,
     required this.isFromCache,
   });
 }

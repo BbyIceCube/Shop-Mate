@@ -765,12 +765,14 @@ class DatabaseHelper {
     required String baseCurrency,
     required Map<String, double> rates,
     required DateTime updatedAt,
+    DateTime? sourceUpdatedAt,
   }) async {
     if (kIsWeb) {
       _webCachedRates = CachedExchangeRates(
         baseCurrency: baseCurrency,
         rates: rates,
         updatedAt: updatedAt,
+        sourceUpdatedAt: sourceUpdatedAt,
         isFromCache: false,
       );
       WebStorage.setItem(
@@ -778,16 +780,23 @@ class DatabaseHelper {
         jsonEncode({
           'rates': rates,
           'updated_at': updatedAt.toUtc().millisecondsSinceEpoch ~/ 1000,
+          if (sourceUpdatedAt != null)
+            'source_updated_at': sourceUpdatedAt.toUtc().millisecondsSinceEpoch ~/ 1000,
         }),
       );
       return;
     }
     final db = await database;
+    final payload = jsonEncode({
+      'rates': rates,
+      if (sourceUpdatedAt != null)
+        'source_updated_at': sourceUpdatedAt.toUtc().millisecondsSinceEpoch ~/ 1000,
+    });
     await db!.insert(
       _exchangeRatesTable,
       {
         'base_currency': baseCurrency,
-        'rates_json': jsonEncode(rates),
+        'rates_json': payload,
         'updated_at': updatedAt.toUtc().millisecondsSinceEpoch ~/ 1000,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
@@ -801,6 +810,7 @@ class DatabaseHelper {
           baseCurrency: _webCachedRates!.baseCurrency,
           rates: _webCachedRates!.rates,
           updatedAt: _webCachedRates!.updatedAt,
+          sourceUpdatedAt: _webCachedRates!.sourceUpdatedAt,
           isFromCache: true,
         );
       }
@@ -811,10 +821,14 @@ class DatabaseHelper {
         (k, v) => MapEntry(k, (v as num).toDouble()),
       );
       final secs = decoded['updated_at'] as int? ?? 0;
+      final sourceSecs = decoded['source_updated_at'] as int?;
       return CachedExchangeRates(
         baseCurrency: baseCurrency,
         rates: ratesMap,
         updatedAt: DateTime.fromMillisecondsSinceEpoch(secs * 1000, isUtc: true).toLocal(),
+        sourceUpdatedAt: sourceSecs == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(sourceSecs * 1000, isUtc: true).toLocal(),
         isFromCache: true,
       );
     }
@@ -830,14 +844,37 @@ class DatabaseHelper {
 
     final row = rows.first;
     final decoded = jsonDecode(row['rates_json'] as String) as Map<String, dynamic>;
-    final ratesMap = decoded.map((k, v) => MapEntry(k, (v as num).toDouble()));
+    final Map<String, dynamic> rawRates;
+    DateTime? sourceUpdatedAt;
+    if (decoded['rates'] is Map<String, dynamic>) {
+      rawRates = decoded['rates'] as Map<String, dynamic>;
+      final sourceSecs = decoded['source_updated_at'] as int?;
+      if (sourceSecs != null) {
+        sourceUpdatedAt =
+            DateTime.fromMillisecondsSinceEpoch(sourceSecs * 1000, isUtc: true).toLocal();
+      }
+    } else {
+      rawRates = decoded;
+    }
+    final ratesMap = rawRates.map((k, v) => MapEntry(k, (v as num).toDouble()));
     final secs = row['updated_at'] as int? ?? 0;
     return CachedExchangeRates(
       baseCurrency: baseCurrency,
       rates: ratesMap,
       updatedAt: DateTime.fromMillisecondsSinceEpoch(secs * 1000, isUtc: true).toLocal(),
+      sourceUpdatedAt: sourceUpdatedAt,
       isFromCache: true,
     );
+  }
+
+  Future<void> clearExchangeRates() async {
+    _webCachedRates = null;
+    if (kIsWeb) {
+      WebStorage.removeItem('shop_calculator_rates_USD');
+      return;
+    }
+    final db = await database;
+    await db!.delete(_exchangeRatesTable);
   }
 
   /// Closes database connection.

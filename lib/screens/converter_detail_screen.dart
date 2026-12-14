@@ -250,8 +250,10 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
             ),
         ],
       ),
-      body: _buildBodyWithOptionalCurrencyBlur(
+      body: _buildBodyWithFirstInstallGate(
+        context: context,
         isCurrency: category.id == UnitCategoryId.currency,
+        provider: provider,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
@@ -406,11 +408,13 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
     );
   }
 
-  Widget _buildBodyWithOptionalCurrencyBlur({
+  Widget _buildBodyWithFirstInstallGate({
+    required BuildContext context,
     required bool isCurrency,
+    required UnitConverterProvider provider,
     required Widget child,
   }) {
-    if (!isCurrency) return child;
+    if (!isCurrency || provider.currencyRates != null) return child;
 
     return Stack(
       fit: StackFit.expand,
@@ -440,23 +444,58 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.info_outline, color: AppColors.brand, size: 32),
-                      const SizedBox(height: 12),
-                      Text(
-                        'This page is unavailable.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppColors.textResult,
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w600,
-                          height: 1.4,
+                  child: provider.isCurrencyLoading
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(color: AppColors.brand),
+                            const SizedBox(height: 14),
+                            Text(
+                              'Loading exchange rates...',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: AppColors.textResult,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.wifi_off_rounded, color: AppColors.brand, size: 32),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Turn on internet first',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: AppColors.textResult,
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w600,
+                                height: 1.4,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            OutlinedButton.icon(
+                              onPressed: () => provider.refreshCurrencyRates(forceRefresh: true),
+                              icon: Icon(Icons.refresh, size: 18, color: AppColors.brand),
+                              label: Text(
+                                'Retry',
+                                style: TextStyle(
+                                  color: AppColors.brand,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(color: AppColors.brand),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
             ),
@@ -466,19 +505,28 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
     );
   }
 
+  String _formatSheetUpdatedDate(DateTime date) {
+    final local = date.toLocal();
+    if (local.hour == 0 && local.minute == 0 && local.second == 0) {
+      return DateFormat('d MMM yyyy').format(local);
+    }
+    return DateFormat('d MMM yyyy, h:mm a').format(local);
+  }
+
   Widget _buildCurrencyStatusBar(BuildContext context, UnitConverterProvider provider) {
     final rates = provider.currencyRates;
-    final String statusText;
+    final String statusTitle;
+    final String? lastUpdatedText;
     final Color badgeColor;
 
     if (rates == null) {
-      statusText = 'Offline · Tap refresh for rates';
+      statusTitle = 'Offline · Tap refresh for rates';
+      lastUpdatedText = null;
       badgeColor = AppColors.iosRed;
     } else {
-      final timeStr = DateFormat('d MMM, h:mm a').format(rates.updatedAt);
-      statusText = rates.isFromCache
-          ? 'Offline rates · $timeStr'
-          : 'Live rates · $timeStr';
+      final sheetDate = rates.sourceUpdatedAt ?? rates.updatedAt;
+      statusTitle = rates.isFromCache ? 'Offline rates' : 'Live rates';
+      lastUpdatedText = 'Last updated: ${_formatSheetUpdatedDate(sheetDate)}';
       badgeColor = rates.isFromCache ? AppColors.brand : AppColors.saveKey;
     }
 
@@ -499,9 +547,26 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              statusText,
-              style: TextStyle(color: badgeColor, fontSize: 12, fontWeight: FontWeight.w600),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  statusTitle,
+                  style: TextStyle(color: badgeColor, fontSize: 12.5, fontWeight: FontWeight.w700),
+                ),
+                if (lastUpdatedText != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    lastUpdatedText,
+                    style: TextStyle(
+                      color: AppColors.textExpression,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           if (provider.isCurrencyLoading)

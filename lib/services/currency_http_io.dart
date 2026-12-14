@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Fetches JSON text from [url] using Dart's built-in [HttpClient].
-Future<String?> fetchUrlText(String url, {Duration timeout = const Duration(seconds: 8)}) async {
+Future<String?> fetchUrlText(String url, {Duration timeout = const Duration(seconds: 15)}) async {
   final client = HttpClient();
   client.connectionTimeout = timeout;
   try {
