@@ -216,11 +216,15 @@ void main() {
     // Wait for feedback timer to clear cleanly
     await tester.pump(const Duration(seconds: 3));
 
-    // Verify long expression auto-scrolls horizontally to the latest number
+    // Verify long expression wraps across lines and caps at 3 lines with leading '...'
     await tester.tap(find.text('AC'));
     await tester.pumpAndSettle();
-    const longInput = '80000+5000+500+700+900+12345';
-    for (final ch in longInput.split('')) {
+    calc.appendDigit('1');
+    await tester.pumpAndSettle();
+    final activeOneLineHeight = tester.getSize(find.byType(TextField).first).height;
+
+    const twoLineInput = '+80000+5000+500+700+900+12345';
+    for (final ch in twoLineInput.split('')) {
       if (ch == '+') {
         calc.appendOperator('+');
       } else {
@@ -231,10 +235,31 @@ void main() {
     await tester.pumpAndSettle();
 
     final exprField = tester.widget<TextField>(find.byType(TextField).first);
-    final exprScroll = exprField.scrollController!;
-    expect(exprScroll.hasClients, isTrue);
-    expect(exprScroll.position.maxScrollExtent, greaterThan(0));
-    expect(exprScroll.offset, closeTo(exprScroll.position.maxScrollExtent, 1.0));
+    expect(exprField.maxLines, 3);
+    final twoLineExprHeight = tester.getSize(find.byType(TextField).first).height;
+    expect(twoLineExprHeight, greaterThan(activeOneLineHeight));
+
+    // Add enough digits/operators to exceed 3 lines -> displays leading '...' while keeping 3-line max height
+    const extraInput = '+100+200+300+400+500+600+700+800+900+1000+2000+3000';
+    for (final ch in extraInput.split('')) {
+      if (ch == '+') {
+        calc.appendOperator('+');
+      } else {
+        calc.appendDigit(ch);
+      }
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    final threeLineExprHeight = tester.getSize(find.byType(TextField).first).height;
+    expect(threeLineExprHeight, lessThanOrEqualTo(activeOneLineHeight * 3.2));
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Text && (w.data ?? '').startsWith('...') && (w.data ?? '').endsWith('3000'),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Keypad fits narrow screens with scaled text without RenderFlex overflow',
@@ -522,7 +547,9 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    expect(calc.recentSaved.length, 8);
+    expect(calc.recentSaved.length, 5);
+    expect((await DatabaseHelper.instance.getAll()).length, 8);
+    expect(find.text('= 12'), findsNothing);
     final viewportFinder = find.byKey(const Key('saved_results_viewport'));
     final scrollViewFinder = find.byKey(const Key('saved_results_scroll'));
     expect(viewportFinder, findsOneWidget);
@@ -537,7 +564,7 @@ void main() {
     final controller = scrollWidget.controller!;
     expect(controller.position.maxScrollExtent, greaterThan(0));
 
-    // Latest bills stack chronologically with newest ('= 96') at the bottom
+    // Latest 5 bills stack chronologically with newest ('= 96') at the bottom
     expect(
       tester.getTopLeft(find.text('= 72')).dy,
       lessThan(tester.getTopLeft(find.text('= 84')).dy),
@@ -547,19 +574,19 @@ void main() {
       lessThan(tester.getTopLeft(find.text('= 96')).dy),
     );
 
-    // Oldest bill ('= 12') sits above the viewport until scrolled up
+    // 5th most recent bill ('= 48') sits above the viewport until scrolled up
     final viewportTop = tester.getTopLeft(viewportFinder).dy;
-    expect(tester.getBottomLeft(find.text('= 12')).dy, lessThanOrEqualTo(viewportTop + 1));
+    expect(tester.getBottomLeft(find.text('= 48')).dy, lessThanOrEqualTo(viewportTop + 1));
 
     await tester.drag(scrollViewFinder, const Offset(0, 220));
     await tester.pumpAndSettle();
     expect(controller.offset, greaterThan(0));
-    expect(tester.getTopLeft(find.text('= 12')).dy, greaterThanOrEqualTo(viewportTop - 1));
+    expect(tester.getTopLeft(find.text('= 48')).dy, greaterThanOrEqualTo(viewportTop - 1));
 
-    await tester.tap(find.text('= 12'));
+    await tester.tap(find.text('= 48'));
     await tester.pumpAndSettle();
-    expect(calc.expression, '11+1');
-    expect(calc.result, '12');
+    expect(calc.expression, '44+4');
+    expect(calc.result, '48');
     expect(tester.takeException(), isNull);
   });
 
@@ -618,6 +645,132 @@ void main() {
       tester.getBottomLeft(find.text('= 15')).dy,
       lessThan(viewportBottom - 20),
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Saved results area shrinks flexibly when expression wraps to 2-3 lines and shows ... over 3 lines',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await DatabaseHelper.instance.deleteAll();
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
+
+    final calc = tester.element(find.byType(CalculatorScreen)).read<CalculatorProvider>();
+    calc.allClear();
+    await tester.pump();
+
+    // Seed 5 saved bills so SavedResultsBar fills available space above expression
+    for (final expr in ['10+1', '20+2', '30+3', '40+4', '50+5']) {
+      for (final ch in expr.split('')) {
+        if (ch == '+') {
+          calc.appendOperator('+');
+        } else {
+          calc.appendDigit(ch);
+        }
+      }
+      await calc.evaluate();
+      await tester.pump();
+    }
+    calc.allClear();
+    await tester.pumpAndSettle();
+
+    calc.appendDigit('1');
+    await tester.pumpAndSettle();
+    final oneLineExprHeight = tester.getSize(find.byType(TextField).first).height;
+    final initialSavedHeight = tester.getSize(find.byKey(const Key('saved_results_viewport'))).height;
+
+    const multiLineExpr = '+20+30+40+50+60+70+80+90';
+    for (final ch in multiLineExpr.split('')) {
+      if (ch == '+') {
+        calc.appendOperator('+');
+      } else {
+        calc.appendDigit(ch);
+      }
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    final grownExprHeight = tester.getSize(find.byType(TextField).first).height;
+    final shrunkSavedHeight = tester.getSize(find.byKey(const Key('saved_results_viewport'))).height;
+    expect(grownExprHeight, greaterThan(oneLineExprHeight));
+    expect(shrunkSavedHeight, lessThan(initialSavedHeight));
+
+    const overflowTail = '+100+200+300+400+500+600+700+800+900';
+    for (final ch in overflowTail.split('')) {
+      if (ch == '+') {
+        calc.appendOperator('+');
+      } else {
+        calc.appendDigit(ch);
+      }
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    final cappedExprHeight = tester.getSize(find.byType(TextField).first).height;
+    expect(cappedExprHeight, lessThanOrEqualTo(oneLineExprHeight * 3.2));
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Text && (w.data ?? '').startsWith('...') && (w.data ?? '').endsWith('900'),
+      ),
+      findsOneWidget,
+    );
+
+    // At least 4 saved results must remain visible inside the viewport above the 3-line expression
+    final viewportRect = tester.getRect(find.byKey(const Key('saved_results_viewport')));
+    int visibleSavedCount = 0;
+    for (final resText in ['= 11', '= 22', '= 33', '= 44', '= 55']) {
+      final f = find.text(resText);
+      if (f.evaluate().isNotEmpty) {
+        final rect = tester.getRect(f);
+        if (rect.top >= viewportRect.top - 1 && rect.bottom <= viewportRect.bottom + 1) {
+          visibleSavedCount++;
+        }
+      }
+    }
+    expect(visibleSavedCount, greaterThanOrEqualTo(4));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Long expression moves whole number to next line instead of splitting digits',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 760);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await DatabaseHelper.instance.deleteAll();
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
+
+    final calc = tester.element(find.byType(CalculatorScreen)).read<CalculatorProvider>();
+    calc.allClear();
+    await tester.pump();
+
+    const expr = '100+200+300+400+25+120';
+    for (final ch in expr.split('')) {
+      if (ch == '+') {
+        calc.appendOperator('+');
+      } else {
+        calc.appendDigit(ch);
+      }
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    final exprTextWidget = tester.widget<Text>(
+      find.byWidgetPredicate(
+        (w) => w is Text && (w.data ?? '').replaceAll('\n', '') == expr,
+      ),
+    );
+    final wrappedLines = (exprTextWidget.data ?? '').split('\n');
+    expect(wrappedLines.length, greaterThanOrEqualTo(2));
+    expect(wrappedLines.first.endsWith('+'), isTrue);
+    expect(RegExp(r'^[0-9]').hasMatch(wrappedLines[1]), isTrue);
+    expect(wrappedLines.last.contains('120'), isTrue);
     expect(tester.takeException(), isNull);
   });
 
@@ -942,6 +1095,49 @@ void main() {
       tester.getTopLeft(find.text('Total: 300')).dy,
       lessThan(tester.getTopLeft(find.text('Total: 100')).dy),
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Holding DEL continuously deletes characters until released',
+      (WidgetTester tester) async {
+    await DatabaseHelper.instance.deleteAll();
+    await tester.pumpWidget(const ShopCalculatorApp());
+    await tester.pumpAndSettle();
+
+    // Enter '12345678'
+    for (final digit in ['1', '2', '3', '4', '5', '6', '7', '8']) {
+      await tester.tap(find.text(digit));
+      await tester.pump();
+    }
+    final delFinder = find.byKey(const Key('del_button'));
+    String exprText() => Provider.of<CalculatorProvider>(
+          tester.element(delFinder),
+          listen: false,
+        ).expression;
+    expect(exprText(), '12345678');
+
+    // Single tap removes exactly one character
+    await tester.tap(delFinder);
+    await tester.pump();
+    expect(exprText(), '1234567');
+
+    // Press and hold removes multiple characters continuously
+    final gesture = await tester.press(delFinder);
+    await tester.pump(const Duration(milliseconds: 520));
+    // 300ms hold delay triggers first repeat + 3 more at 70ms (300, 370, 440, 510) => 4 deletes -> '123'
+    expect(exprText(), '123');
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    // Releasing must NOT fire an extra duplicate tap
+    expect(exprText(), '123');
+
+    // Holding past empty safely stops at empty / 0 without exceptions
+    final gesture2 = await tester.press(delFinder);
+    await tester.pump(const Duration(milliseconds: 600));
+    await gesture2.up();
+    await tester.pumpAndSettle();
+    expect(exprText(), '');
     expect(tester.takeException(), isNull);
   });
 }

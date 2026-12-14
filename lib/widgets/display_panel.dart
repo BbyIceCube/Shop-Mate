@@ -2,13 +2,14 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:provider/provider.dart';
 import '../providers/calculator_provider.dart';
 import '../providers/language_provider.dart';
 import '../providers/theme_provider.dart';
 import '../utils/app_strings.dart';
 import '../utils/constants.dart';
+import '../utils/expression_wrapper.dart';
 import '../utils/format_number.dart';
 import 'saved_results_bar.dart';
 
@@ -33,9 +34,24 @@ class _DisplayPanelState extends State<DisplayPanel> {
   final FocusNode _paidFocusNode = FocusNode();
   bool _shouldAutoScrollExpression = true;
   bool _expressionScrollScheduled = false;
+  bool _isInspectingOverflow = false;
+  bool _wasEvaluated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _expressionFocusNode.addListener(_handleExpressionFocusChange);
+  }
+
+  void _handleExpressionFocusChange() {
+    if (!_expressionFocusNode.hasFocus && _isInspectingOverflow && mounted) {
+      setState(() => _isInspectingOverflow = false);
+    }
+  }
 
   @override
   void dispose() {
+    _expressionFocusNode.removeListener(_handleExpressionFocusChange);
     _expressionController.dispose();
     _resultController.dispose();
     _paidController.dispose();
@@ -125,19 +141,22 @@ class _DisplayPanelState extends State<DisplayPanel> {
       builder: (context, constraints) {
         final hasBoundedHeight = constraints.hasBoundedHeight;
         final isCompact = baseCompact || (hasBoundedHeight && constraints.maxHeight < 250);
-        final panelPadding = isCompact ? 12.0 : 16.0;
-        final bigFontSize = isCompact ? 34.0 : 44.0;
-        final smallFontSize = isCompact ? 18.0 : 22.0;
+        final horizontalPadding = isCompact ? 10.0 : 12.0;
+        final verticalPadding = isCompact ? 14.0 : 18.0;
+        final exprBigFontSize = isCompact ? 26.0 : 30.0;
+        final resBigFontSize = isCompact ? 30.0 : 36.0;
+        final smallFontSize = isCompact ? 18.0 : 20.0;
 
         final expressionSection = _buildExpressionAndResult(
           calcProvider: calcProvider,
           isCompact: isCompact,
           isExpressionActive: isExpressionActive,
-          bigFontSize: bigFontSize,
+          exprBigFontSize: exprBigFontSize,
+          resBigFontSize: resBigFontSize,
           smallFontSize: smallFontSize,
           isError: isError,
         );
-        final sectionGap = SizedBox(height: isCompact ? 8 : 12);
+        final sectionGap = SizedBox(height: isCompact ? 4 : 6);
 
         final contentColumn = hasBoundedHeight
             ? Column(
@@ -170,7 +189,10 @@ class _DisplayPanelState extends State<DisplayPanel> {
             Container(
               width: double.infinity,
               height: hasBoundedHeight ? constraints.maxHeight : null,
-              padding: EdgeInsets.all(panelPadding),
+              padding: EdgeInsets.symmetric(
+                horizontal: horizontalPadding,
+                vertical: verticalPadding,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.card,
                 borderRadius: BorderRadius.circular(12),
@@ -193,85 +215,94 @@ class _DisplayPanelState extends State<DisplayPanel> {
     String formattedDate, {
     bool fillAvailableHeight = false,
   }) {
+    if (calcProvider.hasEvaluated && !_wasEvaluated) {
+      _isInspectingOverflow = false;
+    }
+    _wasEvaluated = calcProvider.hasEvaluated;
     return Row(
       crossAxisAlignment:
           fillAvailableHeight ? CrossAxisAlignment.stretch : CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                formattedDate,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.textMuted,
-                ),
-              ),
-              const SizedBox(height: 6),
-              GestureDetector(
-                onTap: () {
-                  if (calcProvider.hasMemory) {
-                    calcProvider.memoryRecall();
-                  }
-                },
-                onDoubleTap: () {
-                  if (calcProvider.hasMemory || calcProvider.hasMemoryTerms) {
-                    calcProvider.recallMemoryExpression();
-                  }
-                },
-                onLongPress: () {
-                  if (calcProvider.hasMemory || calcProvider.hasMemoryTerms) {
-                    calcProvider.memoryClear();
-                  }
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOutCubic,
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: calcProvider.hasMemory ? AppColors.memoryPill : AppColors.surface,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: calcProvider.hasMemory
-                          ? AppColors.memoryKeyText.withAlpha(110)
-                          : AppColors.border,
-                    ),
+          flex: 4,
+          child: SingleChildScrollView(
+            physics: const NeverScrollableScrollPhysics(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  formattedDate,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textMuted,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.memory,
-                        size: 13,
+                ),
+                const SizedBox(height: 6),
+                GestureDetector(
+                  onTap: () {
+                    if (calcProvider.hasMemory) {
+                      calcProvider.memoryRecall();
+                    }
+                  },
+                  onDoubleTap: () {
+                    if (calcProvider.hasMemory || calcProvider.hasMemoryTerms) {
+                      calcProvider.recallMemoryExpression();
+                    }
+                  },
+                  onLongPress: () {
+                    if (calcProvider.hasMemory || calcProvider.hasMemoryTerms) {
+                      calcProvider.memoryClear();
+                    }
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: calcProvider.hasMemory ? AppColors.memoryPill : AppColors.surface,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
                         color: calcProvider.hasMemory
-                            ? AppColors.memoryPillText
-                            : AppColors.textMuted,
+                            ? AppColors.memoryKeyText.withAlpha(110)
+                            : AppColors.border,
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        "M: ${calcProvider.memory.toStringAsFixed(calcProvider.memory.truncateToDouble() == calcProvider.memory ? 0 : 2)}",
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.memory,
+                          size: 13,
                           color: calcProvider.hasMemory
                               ? AppColors.memoryPillText
                               : AppColors.textMuted,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        Text(
+                          "M: ${calcProvider.memory.toStringAsFixed(calcProvider.memory.truncateToDouble() == calcProvider.memory ? 0 : 2)}",
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: calcProvider.hasMemory
+                                ? AppColors.memoryPillText
+                                : AppColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         const SizedBox(width: 8),
-        Flexible(
+        Expanded(
+          flex: 6,
           child: SavedResultsBar(
             recentSaved: calcProvider.recentSaved,
             onRestore: (item) => calcProvider.restoreSaved(item),
@@ -282,11 +313,13 @@ class _DisplayPanelState extends State<DisplayPanel> {
     );
   }
 
+
   Widget _buildExpressionAndResult({
     required CalculatorProvider calcProvider,
     required bool isCompact,
     required bool isExpressionActive,
-    required double bigFontSize,
+    required double exprBigFontSize,
+    required double resBigFontSize,
     required double smallFontSize,
     required bool isError,
   }) {
@@ -303,64 +336,130 @@ class _DisplayPanelState extends State<DisplayPanel> {
         if (_shouldAutoScrollExpression && (t > 0.0 && t < 1.0)) {
           _scheduleScrollExpressionToEnd();
         }
-        final exprSize = lerpDouble(smallFontSize, bigFontSize, t)!;
         final exprColor = Color.lerp(AppColors.textExpression, AppColors.textResult, t)!;
-        final resSize = lerpDouble(bigFontSize, smallFontSize, t)!;
+        final exprSize = lerpDouble(smallFontSize, exprBigFontSize, t)!;
+        final exprStyle = TextStyle(
+          color: exprColor,
+          fontSize: exprSize,
+          height: 1.08,
+          fontWeight: t > 0.5 ? FontWeight.w800 : FontWeight.w500,
+          letterSpacing: lerpDouble(0.6, -0.4, t),
+          fontFeatures: const [FontFeature.tabularFigures()],
+        );
+        final exprStrut = StrutStyle(
+          fontSize: exprSize,
+          height: 1.08,
+          forceStrutHeight: true,
+        );
+        final resSize = lerpDouble(resBigFontSize, smallFontSize, t)!;
         final resColor = isError
             ? AppColors.iosRed
             : Color.lerp(AppColors.textResult, AppColors.textExpression, t)!;
+
+        final cursorOffset = calcProvider.cursorOffset;
+        final isEditingMiddle = _expressionFocusNode.hasFocus &&
+            cursorOffset != null &&
+            cursorOffset < calcProvider.expression.length;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            NotificationListener<UserScrollNotification>(
-              onNotification: (notification) {
-                if (notification.direction != ScrollDirection.idle) {
-                  _shouldAutoScrollExpression = false;
-                }
-                return false;
-              },
-              child: TextField(
-                controller: _expressionController,
-                scrollController: _expressionScrollController,
-                focusNode: _expressionFocusNode,
-                keyboardType: TextInputType.none,
-                inputFormatters: [
-                  _CalculatorKeyFormatter(
-                    allowedPattern: RegExp(r'[0-9.+\-×÷%]'),
-                    normalizeOperators: true,
-                    onInvalidKey: (badChar) =>
-                        calcProvider.showWarning("Invalid key: '$badChar'"),
+            LayoutBuilder(
+              builder: (context, exprConstraints) {
+                final textScaler = MediaQuery.textScalerOf(context);
+                final showFormattedExpression =
+                    calcProvider.expression.isNotEmpty &&
+                    !_isInspectingOverflow &&
+                    !isEditingMiddle;
+
+                final exprField = NotificationListener<UserScrollNotification>(
+                  onNotification: (notification) {
+                    if (notification.direction != ScrollDirection.idle) {
+                      _shouldAutoScrollExpression = false;
+                    }
+                    return false;
+                  },
+                  child: TextField(
+                    controller: _expressionController,
+                    scrollController: _expressionScrollController,
+                    focusNode: _expressionFocusNode,
+                    keyboardType: TextInputType.none,
+                    inputFormatters: [
+                      _CalculatorKeyFormatter(
+                        allowedPattern: RegExp(r'[0-9.+\-×÷%]'),
+                        normalizeOperators: true,
+                        onInvalidKey: (badChar) =>
+                            calcProvider.showWarning("Invalid key: '$badChar'"),
+                      ),
+                    ],
+                    textAlign: TextAlign.right,
+                    cursorColor: AppColors.brand,
+                    minLines: 1,
+                    maxLines: 3,
+                    strutStyle: exprStrut,
+                    style: exprStyle,
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                      hintText: " ",
+                    ),
+                    onTap: () {
+                      calcProvider.focusExpressionForEdit();
+                      _syncExpressionCursor(calcProvider, calcProvider.expression.length);
+                    },
+                    onChanged: (value) {
+                      _syncExpressionCursor(calcProvider, value.length);
+                      calcProvider.updateExpression(value);
+                    },
                   ),
-                ],
-                textAlign: TextAlign.right,
-                cursorColor: AppColors.brand,
-                maxLines: 1,
-                style: TextStyle(
-                  color: exprColor,
-                  fontSize: exprSize,
-                  fontWeight: t > 0.5 ? FontWeight.w800 : FontWeight.w500,
-                  letterSpacing: lerpDouble(0.8, -0.5, t),
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-                decoration: const InputDecoration(
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: EdgeInsets.zero,
-                  hintText: " ",
-                ),
-                onTap: () {
-                  calcProvider.focusExpressionForEdit();
-                  _syncExpressionCursor(calcProvider, calcProvider.expression.length);
-                },
-                onChanged: (value) {
-                  _syncExpressionCursor(calcProvider, value.length);
-                  calcProvider.updateExpression(value);
-                },
-              ),
+                );
+
+                if (!showFormattedExpression) {
+                  return exprField;
+                }
+
+                final displayText = wrapExpressionForDisplay(
+                  expr: calcProvider.expression,
+                  style: exprStyle,
+                  strutStyle: exprStrut,
+                  maxWidth: exprConstraints.maxWidth,
+                  textScaler: textScaler,
+                );
+
+                return Stack(
+                  alignment: Alignment.centerRight,
+                  children: [
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        setState(() => _isInspectingOverflow = true);
+                        calcProvider.focusExpressionForEdit();
+                        _expressionFocusNode.requestFocus();
+                      },
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Text(
+                          displayText,
+                          textAlign: TextAlign.right,
+                          maxLines: 3,
+                          strutStyle: exprStrut,
+                          style: exprStyle,
+                        ),
+                      ),
+                    ),
+                    Positioned.fill(
+                      child: Opacity(
+                        opacity: 0.0,
+                        child: IgnorePointer(child: exprField),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 2),
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -384,9 +483,15 @@ class _DisplayPanelState extends State<DisplayPanel> {
                     textAlign: TextAlign.right,
                     cursorColor: AppColors.brand,
                     maxLines: 1,
+                    strutStyle: StrutStyle(
+                      fontSize: resSize,
+                      height: 1.08,
+                      forceStrutHeight: true,
+                    ),
                     style: TextStyle(
                       color: resColor,
                       fontSize: resSize,
+                      height: 1.08,
                       fontWeight: t < 0.5 ? FontWeight.w700 : FontWeight.w600,
                       letterSpacing: lerpDouble(-0.5, 0.3, t),
                       fontFeatures: const [FontFeature.tabularFigures()],

@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../utils/constants.dart';
 
-/// Reusable ergonomic calculator button with large touch target, tactile press scale, and ripple feedback.
+/// Reusable ergonomic calculator button with large touch target, tactile press feedback,
+/// and optional hold-to-repeat support (used by DEL).
 class CalculatorButton extends StatefulWidget {
   final String label;
   final Widget? customWidget;
@@ -9,6 +11,7 @@ class CalculatorButton extends StatefulWidget {
   final Color textColor;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
+  final bool repeatOnHold;
   final int flex;
   final double fontSize;
   final FontWeight fontWeight;
@@ -21,6 +24,7 @@ class CalculatorButton extends StatefulWidget {
     required this.textColor,
     required this.onTap,
     this.onLongPress,
+    this.repeatOnHold = false,
     this.flex = 1,
     this.fontSize = 22,
     this.fontWeight = FontWeight.w600,
@@ -32,11 +36,47 @@ class CalculatorButton extends StatefulWidget {
 
 class _CalculatorButtonState extends State<CalculatorButton> {
   bool _isPressed = false;
+  bool _didRepeat = false;
+  Timer? _holdDelayTimer;
+  Timer? _repeatTimer;
 
   void _setPressed(bool pressed) {
-    if (_isPressed != pressed) {
+    if (_isPressed != pressed && mounted) {
       setState(() => _isPressed = pressed);
     }
+  }
+
+  void _startHoldRepeat() {
+    if (!widget.repeatOnHold) return;
+    _stopRepeat(resetRepeatFlag: true);
+    _holdDelayTimer = Timer(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
+      _didRepeat = true;
+      widget.onTap();
+      _repeatTimer = Timer.periodic(const Duration(milliseconds: 70), (_) {
+        if (!mounted) {
+          _stopRepeat();
+          return;
+        }
+        widget.onTap();
+      });
+    });
+  }
+
+  void _stopRepeat({bool resetRepeatFlag = false}) {
+    _holdDelayTimer?.cancel();
+    _holdDelayTimer = null;
+    _repeatTimer?.cancel();
+    _repeatTimer = null;
+    if (resetRepeatFlag) {
+      _didRepeat = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _stopRepeat(resetRepeatFlag: true);
+    super.dispose();
   }
 
   Color _shiftLightness(Color color, double amount) {
@@ -61,12 +101,12 @@ class _CalculatorButtonState extends State<CalculatorButton> {
     return Expanded(
       flex: widget.flex,
       child: Padding(
-        padding: const EdgeInsets.all(3.5),
+        padding: const EdgeInsets.all(2.0),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 60),
           decoration: BoxDecoration(
             color: fillColor,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: borderColor,
               width: 1.0,
@@ -74,14 +114,29 @@ class _CalculatorButtonState extends State<CalculatorButton> {
           ),
           child: Material(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(8),
             child: InkWell(
-              onTap: widget.onTap,
-              onLongPress: widget.onLongPress,
-              onTapDown: (_) => _setPressed(true),
-              onTapUp: (_) => _setPressed(false),
-              onTapCancel: () => _setPressed(false),
-              borderRadius: BorderRadius.circular(10),
+              onTap: () {
+                if (_didRepeat) {
+                  _didRepeat = false;
+                  return;
+                }
+                widget.onTap();
+              },
+              onLongPress: widget.repeatOnHold ? null : widget.onLongPress,
+              onTapDown: (_) {
+                _setPressed(true);
+                _startHoldRepeat();
+              },
+              onTapUp: (_) {
+                _stopRepeat();
+                _setPressed(false);
+              },
+              onTapCancel: () {
+                _stopRepeat(resetRepeatFlag: true);
+                _setPressed(false);
+              },
+              borderRadius: BorderRadius.circular(8),
               child: Container(
                 alignment: Alignment.center,
                 child: FittedBox(

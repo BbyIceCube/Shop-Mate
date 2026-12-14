@@ -11,12 +11,14 @@ class SavedResultsBar extends StatefulWidget {
   final List<HistoryModel> recentSaved;
   final ValueChanged<HistoryModel> onRestore;
   final bool fillAvailableHeight;
+  final String emptyText;
 
   const SavedResultsBar({
     super.key,
     required this.recentSaved,
     required this.onRestore,
     this.fillAvailableHeight = false,
+    this.emptyText = "No saved bills yet",
   });
 
   @override
@@ -59,7 +61,7 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
               Text(
                 AppStrings.savedResults,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textMuted,
                   letterSpacing: 0.3,
@@ -67,8 +69,8 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
               ),
               const SizedBox(height: 2),
               Text(
-                "No saved bills yet",
-                style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                widget.emptyText,
+                style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
               ),
             ],
           ),
@@ -76,22 +78,31 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
       );
     }
 
-    final orderedItems = widget.recentSaved.reversed.toList();
-    final scaledLineTextHeight = MediaQuery.textScalerOf(context).scale(12.0 * 1.25);
-    final rowHeight = scaledLineTextHeight + 6.0;
-    const strut = StrutStyle(fontSize: 12, height: 1.25, forceStrutHeight: true);
+    final cappedItems = widget.recentSaved.take(5).toList();
+    final orderedItems = cappedItems.reversed.toList();
+    final scaledLineTextHeight = MediaQuery.textScalerOf(context).scale(14.5 * 1.15);
+    final rowHeight = scaledLineTextHeight + 4.0;
+    const strut = StrutStyle(fontSize: 14.5, height: 1.15, forceStrutHeight: true);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final hasBounded = widget.fillAvailableHeight && constraints.hasBoundedHeight;
-        final headerHeight = MediaQuery.textScalerOf(context).scale(10.0 * 1.3) + 4.0;
+        final headerHeight = MediaQuery.textScalerOf(context).scale(11.0 * 1.25) + 2.5;
         final availableListHeight = hasBounded
             ? (constraints.maxHeight - headerHeight).clamp(0.0, double.infinity)
             : rowHeight * 4;
-        final totalContentHeight = widget.recentSaved.length * rowHeight;
+        final totalContentHeight = cappedItems.length * rowHeight;
         final overflows = totalContentHeight > availableListHeight;
         final visibleCapacity = (availableListHeight / rowHeight).floor();
-        final showThumb = widget.recentSaved.length > (visibleCapacity > 0 ? visibleCapacity : 3);
+        final showThumb = cappedItems.length > (visibleCapacity > 0 ? visibleCapacity : 3);
+
+        if (!overflows && _scrollController.hasClients && _scrollController.offset != 0) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _scrollController.hasClients && _scrollController.offset != 0) {
+              _scrollController.jumpTo(0);
+            }
+          });
+        }
 
         final scrollable = Scrollbar(
           controller: _scrollController,
@@ -109,14 +120,14 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
               mainAxisSize: MainAxisSize.min,
               children: orderedItems.map((item) {
                 return Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.only(top: 1),
                   child: Material(
                     color: Colors.transparent,
                     child: InkWell(
                       onTap: () => widget.onRestore(item),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(4),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 2.0),
+                        padding: const EdgeInsets.symmetric(vertical: 1.5, horizontal: 2.0),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -124,8 +135,8 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
                               child: Text(
                                 "${item.expression} ",
                                 style: TextStyle(
-                                  fontSize: 12,
-                                  height: 1.25,
+                                  fontSize: 14.5,
+                                  height: 1.15,
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.textExpression,
                                 ),
@@ -137,8 +148,8 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
                             Text(
                               "= ${item.result}",
                               style: TextStyle(
-                                fontSize: 12,
-                                height: 1.25,
+                                fontSize: 14.5,
+                                height: 1.15,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textResult,
                               ),
@@ -156,6 +167,10 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
           ),
         );
 
+        if (hasBounded && constraints.maxHeight < headerHeight) {
+          return const SizedBox.shrink();
+        }
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           mainAxisSize: hasBounded ? MainAxisSize.max : MainAxisSize.min,
@@ -163,7 +178,7 @@ class _SavedResultsBarState extends State<SavedResultsBar> {
             Text(
               AppStrings.savedResults,
               style: TextStyle(
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textMuted,
                 letterSpacing: 0.3,

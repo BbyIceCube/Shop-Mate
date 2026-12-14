@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'providers/calculator_provider.dart';
 import 'providers/history_provider.dart';
 import 'providers/language_provider.dart';
+import 'providers/standard_calculator_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/unit_converter_provider.dart';
 import 'screens/calculator_screen.dart';
@@ -70,6 +71,7 @@ class ShopCalculatorApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => LanguageProvider()),
         ChangeNotifierProvider(create: (_) => CalculatorProvider()),
+        ChangeNotifierProvider(create: (_) => StandardCalculatorProvider()),
         ChangeNotifierProvider(create: (_) => HistoryProvider()),
         ChangeNotifierProvider(create: (_) => UnitConverterProvider()),
       ],

@@ -10,6 +10,7 @@ import '../widgets/calculator_button.dart';
 import '../widgets/display_panel.dart';
 import 'history_screen.dart';
 import 'settings_screen.dart';
+import 'standard_calculator_screen.dart';
 import 'unit_converter_screen.dart';
 
 /// Primary cashier calculator screen designed for rapid continuous bill calculations.
@@ -152,7 +153,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isLandscapeWide = constraints.maxWidth > 700 && constraints.maxHeight < 620;
-            final gap = constraints.maxHeight < 660 ? 6.0 : 10.0;
+            final gap = constraints.maxHeight < 660 ? 3.0 : 5.0;
 
             return Center(
               child: ConstrainedBox(
@@ -160,7 +161,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   maxWidth: isLandscapeWide ? 960 : 540,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 8.0),
+                  padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 6.0),
                   child: Column(
                     children: [
                       if (isLandscapeWide)
@@ -170,8 +171,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                             children: [
                               Expanded(
                                 flex: 5,
-                                child: SingleChildScrollView(
-                                  child: DisplayPanel(),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 2.0),
+                                  child: SingleChildScrollView(
+                                    child: DisplayPanel(),
+                                  ),
                                 ),
                               ),
                               SizedBox(width: gap),
@@ -183,17 +187,20 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                           ),
                         )
                       else ...[
-                        // 2. Display Card (40% of remaining space below header bar)
+                        // 2. Display Card (45% of remaining space below header bar)
                         Expanded(
-                          flex: 4,
-                          child: DisplayPanel(),
+                          flex: 9,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                            child: DisplayPanel(),
+                          ),
                         ),
 
                         SizedBox(height: gap),
 
-                        // 3. Keypad Card (60% of remaining space below header bar)
+                        // 3. Keypad Card (55% of remaining space below header bar)
                         Expanded(
-                          flex: 6,
+                          flex: 11,
                           child: _buildKeypadCard(context, calc),
                         ),
                       ],
@@ -257,10 +264,18 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ListTile(
               leading: Icon(Icons.calculate_outlined, color: AppColors.textExpression),
               title: Text(
-                "Calculator",
+                "ShopMate Calculator",
                 style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w500),
               ),
               onTap: () => Navigator.pop(context),
+            ),
+            ListTile(
+              leading: Icon(Icons.calculate, color: AppColors.textExpression),
+              title: Text(
+                "Calculator",
+                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w500),
+              ),
+              onTap: () => _openDrawerRoute(context, const StandardCalculatorScreen()),
             ),
             ListTile(
               leading: Icon(Icons.swap_horiz, color: AppColors.textExpression),
@@ -334,10 +349,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   }
 
   Widget _buildKeypadCard(BuildContext context, CalculatorProvider calc) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 2.0),
-      child: Column(
-        children: [
+    return Column(
+      children: [
           // Row 1: M+, M-, %, DEL
           Expanded(
             flex: 1,
@@ -367,6 +380,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   label: "DEL",
                   backgroundColor: AppColors.actionKey,
                   textColor: AppColors.actionKeyText,
+                  repeatOnHold: true,
                   onTap: () => calc.deleteLast(),
                 ),
               ],
@@ -563,7 +577,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ),
           ),
         ],
-      ),
-    );
+      );
   }
 }

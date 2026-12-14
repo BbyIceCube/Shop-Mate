@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shop_calculator/database/database_helper.dart';
+import 'package:shop_calculator/database/standard_database_helper.dart';
 import 'package:shop_calculator/main.dart';
 import 'package:shop_calculator/models/unit_model.dart';
 import 'package:shop_calculator/services/unit_converter_engine.dart';
@@ -271,7 +272,70 @@ void main() {
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
 
+    expect(find.text('ShopMate Calculator'), findsOneWidget);
+    expect(find.text('Calculator'), findsOneWidget);
     expect(find.text('Unit converter'), findsOneWidget);
+
+    expect(
+      tester.getTopLeft(find.text('ShopMate Calculator')).dy,
+      lessThan(tester.getTopLeft(find.text('Calculator')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('Calculator')).dy,
+      lessThan(tester.getTopLeft(find.text('Unit converter')).dy),
+    );
+
+    await StandardDatabaseHelper.instance.deleteAll();
+    await tester.tap(find.text('Calculator'));
+    await tester.pumpAndSettle();
+    expect(find.text('Calculator'), findsOneWidget);
+    expect(find.text('Paid'), findsNothing);
+    expect(find.text('No saved results yet'), findsOneWidget);
+    expect(find.text('M+'), findsOneWidget);
+    expect(find.text('00'), findsOneWidget);
+    expect(find.text('±'), findsNothing);
+
+    // Perform calculation in standard Calculator mode: verifies M+, Saved Results, History,
+    // and that shopkeeper Sale History DB table remains untouched
+    final countBefore = (await DatabaseHelper.instance.getAll()).length;
+    await tester.tap(find.text('1'));
+    await tester.tap(find.text('2'));
+    await tester.tap(find.text('+'));
+    await tester.tap(find.text('8'));
+    await tester.tap(find.text('='));
+    await tester.pumpAndSettle();
+    expect(find.text('20'), findsOneWidget);
+    expect(find.text('= 20'), findsOneWidget);
+    expect(find.text('Paid'), findsNothing);
+    expect(find.text('Bill Saved ✓'), findsNothing);
+    expect((await DatabaseHelper.instance.getAll()).length, countBefore);
+    expect((await StandardDatabaseHelper.instance.getAll()).length, 1);
+
+    // Clearing ShopMate DB must not touch StandardCalculator DB
+    await DatabaseHelper.instance.deleteAll();
+    expect((await StandardDatabaseHelper.instance.getAll()).length, 1);
+
+    // M+ adds result to memory and M: pill updates
+    await tester.tap(find.text('M+'));
+    await tester.pumpAndSettle();
+    expect(find.text('M: 20'), findsOneWidget);
+
+    // History page opens cleanly without shopping terms and restores calculation
+    await tester.tap(find.byKey(const Key('standard_history_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('History'), findsOneWidget);
+    expect(find.text('12+8 = 20'), findsOneWidget);
+    expect(find.textContaining('Total:'), findsNothing);
+    expect(find.textContaining('sale'), findsNothing);
+    await tester.tap(find.text('12+8 = 20'));
+    await tester.pumpAndSettle();
+    expect(find.text('Calculator'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Unit converter'));
     await tester.pumpAndSettle();
 

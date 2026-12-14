@@ -73,10 +73,10 @@ class CalculatorProvider extends ChangeNotifier {
     loadRecentSaved();
   }
 
-  /// Loads up to 50 most recently saved calculations from SQLite.
+  /// Loads up to 5 most recently saved calculations from SQLite.
   Future<void> loadRecentSaved() async {
     try {
-      _recentSaved = await _dbHelper.getRecent(50);
+      _recentSaved = await _dbHelper.getRecent(5);
       notifyListeners();
     } catch (e) {
       debugPrint('Error loading recent calculations: $e');
