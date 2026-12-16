@@ -26,74 +26,55 @@ class ShopMateDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Drawer(
       backgroundColor: AppColors.card,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: SafeArea(
         child: Column(
           children: [
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
+                color: AppColors.surface,
                 border: Border(bottom: BorderSide(color: AppColors.border)),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                     child: Image.asset(
                       'assets/icon/app_icon.png',
-                      width: 44,
-                      height: 44,
+                      width: 48,
+                      height: 48,
                       fit: BoxFit.cover,
                     ),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Shop Mate",
-                          style: TextStyle(
-                            color: AppColors.textResult,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.3,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          "Offline Cashier Utility",
-                          style: TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: 10),
+                  Text(
+                    "Shop Mate",
+                    style: TextStyle(
+                      color: AppColors.textResult,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    "Offline Cashier Utility",
+                    style: TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 6),
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.brand.withAlpha(AppColors.isLightMode ? 14 : 24),
-                border: Border(
-                  left: BorderSide(color: AppColors.brand, width: 3),
-                ),
+            ListTile(
+              leading: Icon(Icons.calculate_outlined, color: AppColors.textExpression),
+              title: Text(
+                "ShopMate Calculator",
+                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w500),
               ),
-              child: ListTile(
-                leading: Icon(Icons.calculate_outlined, color: AppColors.brand),
-                title: Text(
-                  "ShopMate Calculator",
-                  style: TextStyle(
-                    color: AppColors.brand,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                onTap: () => Navigator.pop(context),
-              ),
+              onTap: () => Navigator.pop(context),
             ),
             ListTile(
               leading: Icon(Icons.calculate, color: AppColors.textExpression),

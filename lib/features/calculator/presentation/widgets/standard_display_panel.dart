@@ -26,13 +26,9 @@ class StandardDisplayPanel extends StatelessWidget {
         final horizontalPadding = isCompact ? 10.0 : 12.0;
         final verticalPadding = isCompact ? 14.0 : 18.0;
         final exprBigFontSize = isCompact ? 26.0 : 30.0;
-        final resBigFontSize = isCompact ? 32.0 : 38.0;
-        final smallFontSize = isCompact ? 17.5 : 19.5;
-        final sectionDivider = Container(
-          margin: EdgeInsets.symmetric(vertical: isCompact ? 5 : 7),
-          height: 1,
-          color: AppColors.border,
-        );
+        final resBigFontSize = isCompact ? 30.0 : 36.0;
+        final smallFontSize = isCompact ? 18.0 : 20.0;
+        final sectionGap = SizedBox(height: isCompact ? 4 : 6);
 
         final topRow = Row(
           crossAxisAlignment:
@@ -210,7 +206,7 @@ class StandardDisplayPanel extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Expanded(child: topRow),
-                        sectionDivider,
+                        sectionGap,
                         exprAndResult,
                       ],
                     )
@@ -219,7 +215,7 @@ class StandardDisplayPanel extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         topRow,
-                        sectionDivider,
+                        sectionGap,
                         exprAndResult,
                       ],
                     ),

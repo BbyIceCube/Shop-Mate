@@ -27,7 +27,7 @@ class CalculatorButton extends StatefulWidget {
     this.repeatOnHold = false,
     this.flex = 1,
     this.fontSize = 22,
-    this.fontWeight = FontWeight.w500,
+    this.fontWeight = FontWeight.w600,
   });
 
   @override
@@ -101,12 +101,12 @@ class _CalculatorButtonState extends State<CalculatorButton> {
     return Expanded(
       flex: widget.flex,
       child: Padding(
-        padding: const EdgeInsets.all(2.5),
+        padding: const EdgeInsets.all(2.0),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 80),
+          duration: const Duration(milliseconds: 60),
           decoration: BoxDecoration(
             color: fillColor,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: borderColor,
               width: 1.0,
@@ -114,7 +114,7 @@ class _CalculatorButtonState extends State<CalculatorButton> {
           ),
           child: Material(
             color: Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(8),
             child: InkWell(
               onTap: () {
                 if (_didRepeat) {
@@ -136,7 +136,7 @@ class _CalculatorButtonState extends State<CalculatorButton> {
                 _stopRepeat(resetRepeatFlag: true);
                 _setPressed(false);
               },
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
               child: Container(
                 alignment: Alignment.center,
                 child: FittedBox(
@@ -150,7 +150,6 @@ class _CalculatorButtonState extends State<CalculatorButton> {
                             color: widget.textColor,
                             fontSize: widget.fontSize,
                             fontWeight: widget.fontWeight,
-                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
                   ),

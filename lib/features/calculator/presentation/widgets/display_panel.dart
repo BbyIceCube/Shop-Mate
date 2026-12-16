@@ -143,8 +143,8 @@ class _DisplayPanelState extends State<DisplayPanel> {
         final horizontalPadding = isCompact ? 10.0 : 12.0;
         final verticalPadding = isCompact ? 14.0 : 18.0;
         final exprBigFontSize = isCompact ? 26.0 : 30.0;
-        final resBigFontSize = isCompact ? 32.0 : 38.0;
-        final smallFontSize = isCompact ? 17.5 : 19.5;
+        final resBigFontSize = isCompact ? 30.0 : 36.0;
+        final smallFontSize = isCompact ? 18.0 : 20.0;
 
         final expressionSection = _buildExpressionAndResult(
           calcProvider: calcProvider,
@@ -155,11 +155,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
           smallFontSize: smallFontSize,
           isError: isError,
         );
-        final sectionDivider = Container(
-          margin: EdgeInsets.symmetric(vertical: isCompact ? 5 : 7),
-          height: 1,
-          color: AppColors.border,
-        );
+        final sectionGap = SizedBox(height: isCompact ? 4 : 6);
 
         final contentColumn = hasBoundedHeight
             ? Column(
@@ -172,7 +168,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
                       fillAvailableHeight: true,
                     ),
                   ),
-                  sectionDivider,
+                  sectionGap,
                   expressionSection,
                 ],
               )
@@ -181,7 +177,7 @@ class _DisplayPanelState extends State<DisplayPanel> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildTopHeaderRow(calcProvider, formattedDate),
-                  sectionDivider,
+                  sectionGap,
                   expressionSection,
                 ],
               );
@@ -540,28 +536,16 @@ class _DisplayPanelState extends State<DisplayPanel> {
 
     return Align(
       alignment: Alignment.centerRight,
-      child: Container(
-        margin: const EdgeInsets.only(top: 4),
-        padding: EdgeInsets.symmetric(
-          horizontal: isCompact ? 9 : 11,
-          vertical: isCompact ? 3 : 4,
-        ),
-        decoration: BoxDecoration(
-          color: color.withAlpha(AppColors.isLightMode ? 18 : 26),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: color.withAlpha(90), width: 1),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerRight,
-          child: Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: isCompact ? 16.5 : 19,
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerRight,
+        child: Text(
+          label,
+          style: TextStyle(
+            color: color,
+            fontSize: isCompact ? 18 : 22,
+            fontWeight: FontWeight.w800,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ),

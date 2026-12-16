@@ -18,13 +18,14 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
+        backgroundColor: AppColors.card,
+        elevation: 0,
         title: Text(
           "Settings",
           style: TextStyle(
             color: AppColors.textResult,
-            fontWeight: FontWeight.w600,
-            fontSize: 18,
-            letterSpacing: -0.2,
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
           ),
         ),
         leading: IconButton(
@@ -32,58 +33,50 @@ class SettingsScreen extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: Align(
-        alignment: Alignment.topCenter,
+      body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.card,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-                    title: Text(
-                      "Theme",
-                      style: TextStyle(
-                        color: AppColors.textResult,
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w500,
-                      ),
+          child: Container(
+            color: AppColors.card,
+            child: ListView(
+              children: [
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                  title: Text(
+                    "Theme",
+                    style: TextStyle(
+                      color: AppColors.textResult,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w500,
                     ),
-                    trailing: _ThemePillSwitch(
-                      key: const Key('settings_theme_toggle'),
-                      isLight: isLight,
-                      onToggle: () => themeProvider.toggleTheme(),
-                    ),
-                    onTap: () => themeProvider.toggleTheme(),
                   ),
-                  Divider(height: 1, color: AppColors.border),
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-                    title: Text(
-                      "Language",
-                      style: TextStyle(
-                        color: AppColors.textResult,
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    trailing: _LanguagePillSwitch(
-                      key: const Key('settings_language_toggle'),
-                      isMyanmar: isMyanmar,
-                      onToggle: () => languageProvider.toggleLanguage(),
-                    ),
-                    onTap: () => languageProvider.toggleLanguage(),
+                  trailing: _ThemePillSwitch(
+                    key: const Key('settings_theme_toggle'),
+                    isLight: isLight,
+                    onToggle: () => themeProvider.toggleTheme(),
                   ),
-                ],
-              ),
+                  onTap: () => themeProvider.toggleTheme(),
+                ),
+                Divider(height: 1, color: AppColors.border),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                  title: Text(
+                    "Language",
+                    style: TextStyle(
+                      color: AppColors.textResult,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  trailing: _LanguagePillSwitch(
+                    key: const Key('settings_language_toggle'),
+                    isMyanmar: isMyanmar,
+                    onToggle: () => languageProvider.toggleLanguage(),
+                  ),
+                  onTap: () => languageProvider.toggleLanguage(),
+                ),
+                Divider(height: 1, color: AppColors.border),
+              ],
             ),
           ),
         ),

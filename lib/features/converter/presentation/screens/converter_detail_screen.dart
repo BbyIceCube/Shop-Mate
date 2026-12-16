@@ -73,18 +73,19 @@ class _ConverterDetailScreenState extends State<ConverterDetailScreen> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
+        backgroundColor: AppColors.card,
+        elevation: 0,
         title: Row(
           children: [
-            Icon(category.icon, color: AppColors.brand, size: 19),
+            Icon(category.icon, color: AppColors.brand, size: 20),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 AppStrings.categoryName(category.id, category.name),
                 style: TextStyle(
                   color: AppColors.textResult,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.bold,
                   fontSize: 18,
-                  letterSpacing: -0.2,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),

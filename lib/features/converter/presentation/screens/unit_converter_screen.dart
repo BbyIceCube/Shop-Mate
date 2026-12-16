@@ -78,13 +78,14 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
+        backgroundColor: AppColors.card,
+        elevation: 0,
         title: Text(
           'Unit Converter',
           style: TextStyle(
             color: AppColors.textResult,
-            fontWeight: FontWeight.w600,
-            fontSize: 18,
-            letterSpacing: -0.2,
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
           ),
         ),
         leading: IconButton(
@@ -289,12 +290,11 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                             width: 36,
                             height: 36,
                             decoration: BoxDecoration(
-                              color: AppColors.headerChipSurface,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: AppColors.border),
+                              color: AppColors.brand.withAlpha(AppColors.isLightMode ? 22 : 30),
+                              shape: BoxShape.circle,
                             ),
                             alignment: Alignment.center,
-                            child: Icon(Icons.apps, color: AppColors.brand, size: 18),
+                            child: Icon(Icons.apps, color: AppColors.brand, size: 19),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -381,12 +381,11 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: AppColors.headerChipSurface,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.border),
+                          color: AppColors.brand.withAlpha(AppColors.isLightMode ? 22 : 30),
+                          shape: BoxShape.circle,
                         ),
                         alignment: Alignment.center,
-                        child: Icon(cat.icon, color: AppColors.brand, size: 19),
+                        child: Icon(cat.icon, color: AppColors.brand, size: 20),
                       ),
                       const SizedBox(width: 11),
                       Expanded(

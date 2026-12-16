@@ -25,7 +25,7 @@ class PaidInputChip extends StatelessWidget {
 
     if (!showField) {
       return Material(
-        color: AppColors.surface,
+        color: AppColors.memoryKey,
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
           onTap: () => calcProvider.focusPaidInput(),
@@ -34,7 +34,7 @@ class PaidInputChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.brand.withAlpha(110)),
+              border: Border.all(color: AppColors.border),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

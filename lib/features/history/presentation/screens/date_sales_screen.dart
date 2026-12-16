@@ -72,13 +72,14 @@ class _DateSalesScreenState extends State<DateSalesScreen> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
+        backgroundColor: AppColors.card,
+        elevation: 0,
         title: Text(
           widget.title,
           style: TextStyle(
             color: AppColors.textResult,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.bold,
             fontSize: 18,
-            letterSpacing: -0.2,
           ),
         ),
         leading: IconButton(

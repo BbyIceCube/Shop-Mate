@@ -17,7 +17,7 @@ class AppTheme {
         surface: AppColors.surface,
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.card,
         foregroundColor: AppColors.textResult,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -26,18 +26,8 @@ class AppTheme {
           color: AppColors.textResult,
           fontSize: 18,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.2,
         ),
         iconTheme: IconThemeData(color: AppColors.textResult),
-      ),
-      snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.card,
-        contentTextStyle: TextStyle(color: AppColors.textResult, fontSize: 13.5),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: BorderSide(color: AppColors.border),
-        ),
       ),
       dividerTheme: DividerThemeData(
         color: AppColors.border,

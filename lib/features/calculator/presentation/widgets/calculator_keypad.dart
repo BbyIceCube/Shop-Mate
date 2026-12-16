@@ -90,10 +90,9 @@ class CalculatorKeypad extends StatelessWidget {
             children: [
               CalculatorButton(
                 label: "AC",
-                backgroundColor: AppColors.actionKey,
-                textColor: AppColors.iosRed,
+                backgroundColor: AppColors.iosRed,
+                textColor: Colors.white,
                 fontSize: 20,
-                fontWeight: FontWeight.w600,
                 onTap: onAllClear,
               ),
               CalculatorButton(

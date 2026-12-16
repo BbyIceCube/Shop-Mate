@@ -108,15 +108,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
+        backgroundColor: AppColors.card,
+        elevation: 0,
         title: Row(
           children: [
             Text(
               AppStrings.saleHistory,
               style: TextStyle(
                 color: AppColors.textResult,
-                fontWeight: FontWeight.w600,
-                fontSize: 18,
-                letterSpacing: -0.2,
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
               ),
             ),
             if (historyProvider.dbSizeBytes > 0) ...[
@@ -211,97 +212,85 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }) {
     final title = _formatDateTitle(summary.date);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isSearched
-            ? AppColors.brand.withAlpha(AppColors.isLightMode ? 12 : 22)
-            : AppColors.card,
-        border: isSearched
-            ? Border(left: BorderSide(color: AppColors.brand, width: 3))
-            : null,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: summary.saleCount > 0 ? () => _openDateSales(context, summary, title) : null,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                Icon(
-                  isSearched ? Icons.event_available : Icons.calendar_today_outlined,
-                  size: 19,
-                  color: isSearched ? AppColors.brand : AppColors.textMuted,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textResult,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        AppStrings.saleCountText(summary.saleCount),
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: AppColors.saveKey.withAlpha(AppColors.isLightMode ? 16 : 24),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: AppColors.saveKey.withAlpha(75)),
-                    ),
-                    child: Text(
-                      "${AppStrings.total}: ${summary.formattedTotal}",
+    return Material(
+      color: isSearched ? AppColors.brand.withAlpha(16) : AppColors.card,
+      child: InkWell(
+        onTap: summary.saleCount > 0 ? () => _openDateSales(context, summary, title) : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Icon(
+                isSearched ? Icons.event_available : Icons.calendar_today_outlined,
+                size: 20,
+                color: isSearched ? AppColors.brand : AppColors.textExpression,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.saveKey,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textResult,
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Text(
+                          AppStrings.saleCountText(summary.saleCount),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textExpression,
+                          ),
+                        ),
+                        Text(
+                          "  •  ",
+                          style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                        ),
+                        Flexible(
+                          child: Text(
+                            "${AppStrings.total}: ${summary.formattedTotal}",
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.saveKey,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                if (isSearched) ...[
-                  const SizedBox(width: 8),
-                  IconButton(
-                    key: const Key('clear_date_search'),
-                    icon: Icon(Icons.close, color: AppColors.textMuted, size: 18),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => setState(() => _searchedDateKey = null),
-                  ),
-                ],
-                if (summary.saleCount > 0) ...[
-                  const SizedBox(width: 6),
-                  Icon(
-                    Icons.chevron_right,
-                    color: AppColors.textMuted,
-                    size: 20,
-                  ),
-                ],
+              ),
+              if (isSearched) ...[
+                const SizedBox(width: 8),
+                IconButton(
+                  key: const Key('clear_date_search'),
+                  icon: Icon(Icons.close, color: AppColors.textMuted, size: 18),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => setState(() => _searchedDateKey = null),
+                ),
               ],
-            ),
+              if (summary.saleCount > 0) ...[
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.chevron_right,
+                  color: AppColors.textMuted,
+                  size: 20,
+                ),
+              ],
+            ],
           ),
         ),
       ),
@@ -313,20 +302,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.history, size: 64, color: AppColors.textMuted),
+          Icon(Icons.receipt_long, size: 64, color: AppColors.textMuted),
           const SizedBox(height: 16),
           Text(
-            "No Sale History Yet",
+            "No Saved Sales",
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 20,
               fontWeight: FontWeight.bold,
               color: AppColors.textResult,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(
-            "Saved bills will appear here.",
-            style: TextStyle(fontSize: 13.5, color: AppColors.textMuted),
+            "Saved customer bills will appear in date dropdowns.",
+            style: TextStyle(fontSize: 14, color: AppColors.textMuted),
           ),
         ],
       ),
