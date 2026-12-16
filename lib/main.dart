@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'providers/calculator_provider.dart';
-import 'providers/history_provider.dart';
-import 'providers/language_provider.dart';
-import 'providers/standard_calculator_provider.dart';
-import 'providers/theme_provider.dart';
-import 'providers/unit_converter_provider.dart';
-import 'screens/calculator_screen.dart';
-import 'utils/app_strings.dart';
-import 'utils/constants.dart';
+import 'core/config/app_strings.dart';
+import 'core/theme/app_colors.dart';
+import 'features/calculator/presentation/providers/calculator_provider.dart';
+import 'features/calculator/presentation/providers/standard_calculator_provider.dart';
+import 'features/calculator/presentation/screens/calculator_screen.dart';
+import 'features/converter/presentation/providers/unit_converter_provider.dart';
+import 'features/history/presentation/providers/history_provider.dart';
+import 'features/settings/presentation/providers/language_provider.dart';
+import 'features/settings/presentation/providers/theme_provider.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

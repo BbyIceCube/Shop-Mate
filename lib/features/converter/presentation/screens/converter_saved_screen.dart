@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/config/app_strings.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/confirm_dialog.dart';
+import '../../../settings/presentation/providers/language_provider.dart';
+import '../../domain/unit_definitions.dart';
+import '../providers/unit_converter_provider.dart';
+import 'converter_detail_screen.dart';
+
+/// Screen displaying saved favorite conversion pairs and recent conversion history.
+class ConverterSavedScreen extends StatelessWidget {
+  final int initialTab;
+
+  const ConverterSavedScreen({super.key, this.initialTab = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    context.watch<LanguageProvider>();
+    final provider = context.watch<UnitConverterProvider>();
+
+    return DefaultTabController(
+      length: 2,
+      initialIndex: initialTab,
+      child: Scaffold(
+        backgroundColor: AppColors.surface,
+        appBar: AppBar(
+          backgroundColor: AppColors.card,
+          elevation: 0,
+          title: Text(
+            'Saved & History',
+            style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.bold, fontSize: 19),
+          ),
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back, color: AppColors.textResult),
+            onPressed: () => Navigator.pop(context),
+          ),
+          actions: [
+            if (provider.history.isNotEmpty)
+              IconButton(
+                icon: Icon(Icons.delete_sweep_outlined, color: AppColors.iosRed),
+                tooltip: 'Clear All Conversion History',
+                onPressed: () => _confirmClearHistory(context, provider),
+              ),
+          ],
+          bottom: TabBar(
+            indicatorColor: AppColors.brand,
+            labelColor: AppColors.brand,
+            unselectedLabelColor: AppColors.textExpression,
+            tabs: const [
+              Tab(icon: Icon(Icons.star_outline, size: 18), text: 'Favorites'),
+              Tab(icon: Icon(Icons.history, size: 18), text: 'History'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            _buildFavoritesTab(context, provider),
+            _buildHistoryTab(context, provider),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFavoritesTab(BuildContext context, UnitConverterProvider provider) {
+    if (provider.favorites.isEmpty) {
+      return Center(
+        child: Text(
+          'No favorite conversions yet.\nTap the ★ icon inside any converter.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: AppColors.textMuted, fontSize: 14, height: 1.5),
+        ),
+      );
+    }
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: Container(
+          color: AppColors.card,
+          child: ListView.separated(
+            itemCount: provider.favorites.length,
+            separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border),
+            itemBuilder: (context, index) {
+              final fav = provider.favorites[index];
+              final cat = UnitDefinitions.categoryFromName(fav.category);
+
+              return ListTile(
+                leading: Icon(cat?.icon ?? Icons.star_outline, color: AppColors.brand),
+                title: Text(
+                  '${fav.fromUnit} → ${fav.toUnit}',
+                  style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w600),
+                ),
+                subtitle: Text(
+                  cat != null ? AppStrings.categoryName(cat.id, cat.name) : fav.category,
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                ),
+                trailing: IconButton(
+                  icon: Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
+                  onPressed: () => provider.removeFavorite(fav),
+                ),
+                onTap: () {
+                  if (cat != null) {
+                    provider.selectCategory(cat.id, fromId: fav.fromUnit, toId: fav.toUnit);
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ConverterDetailScreen()),
+                    );
+                  }
+                },
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHistoryTab(BuildContext context, UnitConverterProvider provider) {
+    if (provider.history.isEmpty) {
+      return Center(
+        child: Text(
+          'No conversion history yet.',
+          style: TextStyle(color: AppColors.textMuted, fontSize: 14),
+        ),
+      );
+    }
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: Container(
+          color: AppColors.card,
+          child: ListView.separated(
+            itemCount: provider.history.length,
+            separatorBuilder: (_, _) => Divider(height: 1, color: AppColors.border),
+            itemBuilder: (context, index) {
+              final item = provider.history[index];
+              final cat = UnitDefinitions.categoryFromName(item.category);
+              final timeStr = DateFormat('d MMM, h:mm a').format(item.createdAt);
+
+              return ListTile(
+                leading: Icon(cat?.icon ?? Icons.history, color: AppColors.brand),
+                title: Text(
+                  '${item.inputValue} ${item.fromUnit} = ${item.result} ${item.toUnit}',
+                  style: TextStyle(
+                    color: AppColors.textResult,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+                subtitle: Text(
+                  '${cat != null ? AppStrings.categoryName(cat.id, cat.name) : item.category} • $timeStr',
+                  style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                ),
+                trailing: IconButton(
+                  icon: Icon(Icons.delete_outline, color: AppColors.iosRed, size: 20),
+                  onPressed: () {
+                    if (item.id != null) {
+                      provider.deleteHistoryItem(item.id!);
+                    }
+                  },
+                ),
+                onTap: () {
+                  if (cat != null) {
+                    provider.selectCategory(cat.id, fromId: item.fromUnit, toId: item.toUnit);
+                    provider.updateInput(item.inputValue.toString());
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ConverterDetailScreen()),
+                    );
+                  }
+                },
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmClearHistory(
+    BuildContext context,
+    UnitConverterProvider provider,
+  ) async {
+    final confirmed = await showDestructiveConfirmDialog(
+      context: context,
+      title: 'Clear Conversion History?',
+      message: 'This will permanently remove all saved unit conversion history.',
+      confirmLabel: 'CLEAR ALL',
+    );
+    if (confirmed) {
+      await provider.clearAllHistory();
+    }
+  }
+}

@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shop_calculator/database/database_helper.dart';
-import 'package:shop_calculator/database/standard_database_helper.dart';
+import 'package:shop_calculator/features/calculator/data/standard_calculator_repository.dart';
+import 'package:shop_calculator/features/converter/data/converter_repository.dart';
+import 'package:shop_calculator/features/converter/data/currency_service.dart';
+import 'package:shop_calculator/features/converter/domain/unit_converter_engine.dart';
+import 'package:shop_calculator/features/converter/domain/unit_definitions.dart';
+import 'package:shop_calculator/features/converter/domain/unit_model.dart';
+import 'package:shop_calculator/features/history/data/history_repository.dart';
 import 'package:shop_calculator/main.dart';
-import 'package:shop_calculator/models/unit_model.dart';
-import 'package:shop_calculator/services/currency_service.dart';
-import 'package:shop_calculator/services/unit_converter_engine.dart';
-import 'package:shop_calculator/utils/unit_definitions.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 UnitDefinition _unit(UnitCategoryId cat, String id) {
@@ -246,6 +247,73 @@ void main() {
       expect(CurrencyService.parseRatesPayload('[]'), isNull);
       expect(CurrencyService.parseRatesPayload('{"error":"bad"}'), isNull);
     });
+
+    test('CurrencyService parses new stringified "1 CODE" / "N MMK" / dd-MM-yy sheet payload', () {
+      const sheetPayload =
+          '[{"currency":"1 USD","price":"5380 MMK","updated":"15-12-26"},'
+          '{"currency":"1 EUR","price":"5785 MMK","updated":"15-12-26"},'
+          '{"currency":"1 GBP","price":"6920 MMK","updated":"15-12-26"},'
+          '{"currency":"1 SGD","price":"4110 MMK","updated":"15-12-26"},'
+          '{"currency":"1 THB","price":"158.73 MMK","updated":"15-12-26"},'
+          '{"currency":"1 CNY","price":"804 MMK","updated":"15-12-26"},'
+          '{"currency":"1 MYR","price":"1289 MMK","updated":"15-12-26"},'
+          '{"currency":"1 JPY","price":"33.32 MMK","updated":"15-12-26"},'
+          '{"currency":"1 KRW","price":"4.03 MMK","updated":"15-12-26"},'
+          '{"currency":"1 INR","price":"58.49 MMK","updated":"15-12-26"}]';
+
+      final parsed = CurrencyService.parseRatesResponse(sheetPayload);
+      expect(parsed, isNotNull);
+      expect(parsed!.sourceUpdatedAt, DateTime(2026, 12, 15));
+
+      final rates = parsed.rates;
+      expect(
+        rates.keys.toList(),
+        ['USD', 'EUR', 'GBP', 'SGD', 'THB', 'CNY', 'MYR', 'JPY', 'KRW', 'INR', 'MMK'],
+      );
+
+      final dynamicUnits = UnitConverterEngine.getUnitsForCategory(
+        UnitCategoryId.currency,
+        currencyRatesFromUsd: rates,
+      );
+      expect(dynamicUnits.length, 11);
+      final krw = dynamicUnits.firstWhere((u) => u.id == 'KRW');
+      final inr = dynamicUnits.firstWhere((u) => u.id == 'INR');
+      final thb = dynamicUnits.firstWhere((u) => u.id == 'THB');
+      final mmk = dynamicUnits.firstWhere((u) => u.id == 'MMK');
+      expect(krw.name, 'South Korean Won');
+      expect(inr.name, 'Indian Rupee');
+
+      expect(
+        UnitConverterEngine.convert(
+          value: 1000,
+          category: UnitCategoryId.currency,
+          fromUnit: krw,
+          toUnit: mmk,
+          currencyRatesFromUsd: rates,
+        ),
+        closeTo(4030.0, 1e-9),
+      );
+      expect(
+        UnitConverterEngine.convert(
+          value: 10,
+          category: UnitCategoryId.currency,
+          fromUnit: inr,
+          toUnit: mmk,
+          currencyRatesFromUsd: rates,
+        ),
+        closeTo(584.9, 1e-9),
+      );
+      expect(
+        UnitConverterEngine.convert(
+          value: 100,
+          category: UnitCategoryId.currency,
+          fromUnit: thb,
+          toUnit: mmk,
+          currencyRatesFromUsd: rates,
+        ),
+        closeTo(15873.0, 1e-9),
+      );
+    });
   });
 
   group('Shopkeeper Packaging & Custom Units', () {
@@ -285,7 +353,7 @@ void main() {
 
   group('SQLite v3 Unit Converter Persistence', () {
     test('Persists history, favorites, custom rules, and cached currency rates', () async {
-      final db = DatabaseHelper.instance;
+      final db = ConverterRepository.instance;
       await db.clearConversionHistory();
 
       final histId = await db.insertConversionHistory(
@@ -350,7 +418,7 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Unit converter')).dy),
     );
 
-    await StandardDatabaseHelper.instance.deleteAll();
+    await StandardCalculatorRepository.instance.deleteAll();
     await tester.tap(find.text('Calculator'));
     await tester.pumpAndSettle();
     expect(find.text('Calculator'), findsOneWidget);
@@ -362,7 +430,7 @@ void main() {
 
     // Perform calculation in standard Calculator mode: verifies M+, Saved Results, History,
     // and that shopkeeper Sale History DB table remains untouched
-    final countBefore = (await DatabaseHelper.instance.getAll()).length;
+    final countBefore = (await HistoryRepository.instance.getAll()).length;
     await tester.tap(find.text('1'));
     await tester.tap(find.text('2'));
     await tester.tap(find.text('+'));
@@ -373,12 +441,12 @@ void main() {
     expect(find.text('= 20'), findsOneWidget);
     expect(find.text('Paid'), findsNothing);
     expect(find.text('Bill Saved ✓'), findsNothing);
-    expect((await DatabaseHelper.instance.getAll()).length, countBefore);
-    expect((await StandardDatabaseHelper.instance.getAll()).length, 1);
+    expect((await HistoryRepository.instance.getAll()).length, countBefore);
+    expect((await StandardCalculatorRepository.instance.getAll()).length, 1);
 
     // Clearing ShopMate DB must not touch StandardCalculator DB
-    await DatabaseHelper.instance.deleteAll();
-    expect((await StandardDatabaseHelper.instance.getAll()).length, 1);
+    await HistoryRepository.instance.deleteAll();
+    expect((await StandardCalculatorRepository.instance.getAll()).length, 1);
 
     // M+ adds result to memory and M: pill updates
     await tester.tap(find.text('M+'));
@@ -424,11 +492,11 @@ void main() {
   testWidgets('Currency page is available and converts using saved rates',
       (WidgetTester tester) async {
     final parsed = CurrencyService.parseRatesResponse(
-      '[{"currency":"MMK","price":1,"updated":"2026-12-11T17:30:00.000Z"},'
-      '{"currency":"USD","price":5200,"updated":"2026-12-11T17:30:00.000Z"},'
-      '{"currency":"THB","price":157,"updated":"2026-12-11T17:30:00.000Z"}]',
+      '[{"currency":"1 USD","price":"5380 MMK","updated":"15-12-26"},'
+      '{"currency":"1 KRW","price":"4.03 MMK","updated":"15-12-26"},'
+      '{"currency":"1 INR","price":"58.49 MMK","updated":"15-12-26"}]',
     )!;
-    await DatabaseHelper.instance.saveExchangeRates(
+    await ConverterRepository.instance.saveExchangeRates(
       baseCurrency: 'USD',
       rates: parsed.rates,
       updatedAt: DateTime.now(),
@@ -451,13 +519,15 @@ void main() {
     expect(find.byTooltip('Refresh exchange rates'), findsOneWidget);
     expect(find.text('Offline rates'), findsOneWidget);
     expect(find.textContaining('Last updated:'), findsOneWidget);
-    expect(find.textContaining('12 Dec 2026'), findsOneWidget);
-    expect(find.text('5,200'), findsWidgets);
+    expect(find.textContaining('15 Dec 2026'), findsOneWidget);
+    expect(find.text('5,380'), findsWidgets);
+    expect(find.text('South Korean Won'), findsOneWidget);
+    expect(find.text('Indian Rupee'), findsOneWidget);
   });
 
   testWidgets('Currency page blurs with Turn on internet first when opened first time offline',
       (WidgetTester tester) async {
-    await DatabaseHelper.instance.clearExchangeRates();
+    await ConverterRepository.instance.clearExchangeRates();
 
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();

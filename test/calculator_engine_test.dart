@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shop_calculator/services/calculator_engine.dart';
-import 'package:shop_calculator/utils/format_number.dart';
+import 'package:shop_calculator/core/utils/format_number.dart';
+import 'package:shop_calculator/features/calculator/domain/calculator_engine.dart';
 
 void main() {
   group('FormatNumber Tests', () {
@@ -60,6 +60,21 @@ void main() {
       expect(CalculatorEngine.evaluate('1000 - 10%'), '900');
       expect(CalculatorEngine.evaluate('1000 + 5%'), '1,050');
       expect(CalculatorEngine.evaluate('200 ÷ 0%'), 'Cannot divide by zero');
+    });
+
+    test('handles empty, whitespace, and trailing decimal inputs safely', () {
+      expect(CalculatorEngine.evaluate(''), '0');
+      expect(CalculatorEngine.evaluate('   '), '0');
+      expect(CalculatorEngine.evaluate('+'), '0');
+      expect(CalculatorEngine.evaluate('125.'), '125');
+      expect(CalculatorEngine.trimTrailingOperators('100+50×'), '100+50');
+      expect(CalculatorEngine.trimTrailingOperators('100 + 50 ×'), '100 + 50 ');
+    });
+
+    test('handles asterisk/slash normalization and unary negative multiplication', () {
+      expect(CalculatorEngine.evaluate('15 * 4 / 2'), '30');
+      expect(CalculatorEngine.evaluate('10 × -2'), '-20');
+      expect(CalculatorEngine.evaluate('50%200'), '100');
     });
   });
 }

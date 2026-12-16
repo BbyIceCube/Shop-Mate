@@ -2,18 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:shop_calculator/database/database_helper.dart';
+import 'package:shop_calculator/core/config/app_strings.dart';
+import 'package:shop_calculator/core/theme/app_colors.dart';
+import 'package:shop_calculator/core/widgets/calculator_button.dart';
+import 'package:shop_calculator/features/calculator/presentation/providers/calculator_provider.dart';
+import 'package:shop_calculator/features/calculator/presentation/screens/calculator_screen.dart';
+import 'package:shop_calculator/features/calculator/presentation/widgets/display_panel.dart';
+import 'package:shop_calculator/features/converter/presentation/screens/converter_detail_screen.dart';
+import 'package:shop_calculator/features/history/data/history_repository.dart';
+import 'package:shop_calculator/features/history/domain/history_model.dart';
+import 'package:shop_calculator/features/history/presentation/screens/history_screen.dart';
+import 'package:shop_calculator/features/settings/presentation/providers/theme_provider.dart';
 import 'package:shop_calculator/main.dart';
-import 'package:shop_calculator/models/history_model.dart';
-import 'package:shop_calculator/providers/calculator_provider.dart';
-import 'package:shop_calculator/providers/theme_provider.dart';
-import 'package:shop_calculator/screens/calculator_screen.dart';
-import 'package:shop_calculator/screens/converter_detail_screen.dart';
-import 'package:shop_calculator/screens/history_screen.dart';
-import 'package:shop_calculator/utils/app_strings.dart';
-import 'package:shop_calculator/utils/constants.dart';
-import 'package:shop_calculator/widgets/calculator_button.dart';
-import 'package:shop_calculator/widgets/display_panel.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -24,7 +24,7 @@ void main() {
 
   testWidgets('Calculator auto-saves on =, updates Paid/Change and restored bills in place',
       (WidgetTester tester) async {
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
@@ -87,7 +87,7 @@ void main() {
     await tester.tap(find.text('='));
     await tester.pumpAndSettle();
     expect(calc.recentSaved.length, 1);
-    expect((await DatabaseHelper.instance.getAll()).length, 1);
+    expect((await HistoryRepository.instance.getAll()).length, 1);
 
     // Enter Paid = 500 -> Change: 75, then Paid = 300 -> Short: 125
     await tester.tap(find.text('Paid'));
@@ -165,17 +165,17 @@ void main() {
     expect(calc.result, '525');
 
     // Tapping '=' right after M+ stores the M+ value instead of showing a warning
-    final countBeforeMemorySave = (await DatabaseHelper.instance.getAll()).length;
+    final countBeforeMemorySave = (await HistoryRepository.instance.getAll()).length;
     await tester.tap(find.text('='));
     await tester.pumpAndSettle();
     expect(calc.feedbackIsWarning, isFalse);
     expect(calc.feedbackMessage, 'Bill Saved ✓');
     expect(calc.result, '525');
-    expect((await DatabaseHelper.instance.getAll()).length, countBeforeMemorySave + 1);
+    expect((await HistoryRepository.instance.getAll()).length, countBeforeMemorySave + 1);
     expect(calc.recentSaved.first.result, '525');
 
     // Recall all M+ numbers as editable expression, edit, and tap '=' -> updates M+ WITHOUT saving bill
-    final countBeforeMemoryEdit = (await DatabaseHelper.instance.getAll()).length;
+    final countBeforeMemoryEdit = (await HistoryRepository.instance.getAll()).length;
     calc.recallMemoryExpression();
     await tester.pump();
     expect(calc.expression, '475+50');
@@ -192,7 +192,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(calc.result, '625');
     expect(calc.memory, 625.0);
-    expect((await DatabaseHelper.instance.getAll()).length, countBeforeMemoryEdit);
+    expect((await HistoryRepository.instance.getAll()).length, countBeforeMemoryEdit);
 
     // Verify AC clears expression, result, and memory
     await tester.tap(find.text('AC'));
@@ -290,7 +290,7 @@ void main() {
 
   testWidgets('Auto-save skips empty/error, handles Enter key, and updates bills restored from Sale History',
       (WidgetTester tester) async {
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
@@ -304,7 +304,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(calc.feedbackIsWarning, isTrue);
     expect(calc.feedbackMessage, 'Enter a calculation first');
-    expect((await DatabaseHelper.instance.getAll()).isEmpty, isTrue);
+    expect((await HistoryRepository.instance.getAll()).isEmpty, isTrue);
 
     // 2. Division by zero on '=' must NOT save
     await tester.tap(find.text('1'));
@@ -319,7 +319,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(calc.result, 'Cannot divide by zero');
     expect(calc.feedbackIsWarning, isTrue);
-    expect((await DatabaseHelper.instance.getAll()).isEmpty, isTrue);
+    expect((await HistoryRepository.instance.getAll()).isEmpty, isTrue);
 
     await tester.tap(find.text('C'));
     await tester.pump();
@@ -371,7 +371,7 @@ void main() {
     await tester.tap(find.text('='));
     await tester.pumpAndSettle();
 
-    final allAfterEdit = await DatabaseHelper.instance.getAll();
+    final allAfterEdit = await HistoryRepository.instance.getAll();
     expect(allAfterEdit.length, 2);
     expect(allAfterEdit.any((b) => b.result == '150'), isTrue);
     expect(allAfterEdit.any((b) => b.result == '100'), isFalse);
@@ -380,7 +380,7 @@ void main() {
 
   testWidgets('Saved results and Sale History tiles keep total visible when expression is long',
       (WidgetTester tester) async {
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
@@ -525,7 +525,7 @@ void main() {
 
   testWidgets('Saved results bar fills space above expression and scrolls older bills above',
       (WidgetTester tester) async {
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
@@ -548,7 +548,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(calc.recentSaved.length, 5);
-    expect((await DatabaseHelper.instance.getAll()).length, 8);
+    expect((await HistoryRepository.instance.getAll()).length, 8);
     expect(find.text('= 12'), findsNothing);
     final viewportFinder = find.byKey(const Key('saved_results_viewport'));
     final scrollViewFinder = find.byKey(const Key('saved_results_scroll'));
@@ -597,7 +597,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
@@ -655,7 +655,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
@@ -742,7 +742,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
@@ -776,7 +776,7 @@ void main() {
 
   testWidgets('Percentage button evaluates discount/ratio and auto-saves on =',
       (WidgetTester tester) async {
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
@@ -798,7 +798,7 @@ void main() {
 
   testWidgets('Language toggle switches calculator, history, and unit converter labels to Myanmar',
       (WidgetTester tester) async {
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
@@ -827,7 +827,7 @@ void main() {
 
     // Open Sale History -> verify Myanmar titles, Today, Yesterday, weekdays, Total, sales, Clear All, Delete record
     final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    await DatabaseHelper.instance.insert(
+    await HistoryRepository.instance.insert(
       HistoryModel(expression: '50', result: '50', createdAt: yesterday),
     );
     expect(AppStrings.yesterday, 'မနေ့');
@@ -932,7 +932,7 @@ void main() {
 
   testWidgets('Pressing = re-saves the displayed sale if it was deleted from History',
       (WidgetTester tester) async {
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
@@ -946,7 +946,7 @@ void main() {
     final calc = tester.element(find.byType(CalculatorScreen)).read<CalculatorProvider>();
     expect(calc.recentSaved.length, 1);
     expect(calc.recentSaved.first.id, isNotNull);
-    expect((await DatabaseHelper.instance.getAll()).length, 1);
+    expect((await HistoryRepository.instance.getAll()).length, 1);
 
     // 2. Delete this sale inside History -> Date Sales Detail
     await tester.pump(const Duration(seconds: 3));
@@ -959,7 +959,7 @@ void main() {
     await tester.tap(find.text('DELETE'));
     await tester.pumpAndSettle();
 
-    expect((await DatabaseHelper.instance.getAll()).isEmpty, isTrue);
+    expect((await HistoryRepository.instance.getAll()).isEmpty, isTrue);
 
     // 3. Return to Calculator (still showing 100+200 = 300) and tap '=' again
     Navigator.of(tester.element(find.text('No sales for this date'))).popUntil((r) => r.isFirst);
@@ -971,21 +971,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Bill Saved ✓'), findsOneWidget);
-    final savedAfter = await DatabaseHelper.instance.getAll();
+    final savedAfter = await HistoryRepository.instance.getAll();
     expect(savedAfter.length, 1);
     expect(savedAfter.first.expression, '100+200');
     expect(savedAfter.first.result, '300');
     expect(savedAfter.first.id, isNotNull);
 
     // 4. Even if deleted directly from DB and edited (+50 =), fallback inserts a new row
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.tap(find.text('+'));
     await tester.tap(find.text('5'));
     await tester.tap(find.text('0').last);
     await tester.tap(find.text('='));
     await tester.pumpAndSettle();
 
-    final savedAfterEdit = await DatabaseHelper.instance.getAll();
+    final savedAfterEdit = await HistoryRepository.instance.getAll();
     expect(savedAfterEdit.length, 1);
     expect(savedAfterEdit.first.result, '350');
     expect(tester.takeException(), isNull);
@@ -993,7 +993,7 @@ void main() {
 
   testWidgets('Pressing = removes trailing operator before saving to history',
       (WidgetTester tester) async {
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 
@@ -1011,7 +1011,7 @@ void main() {
     expect(calc.result, '170');
     expect(calc.recentSaved.first.expression, '80+90');
 
-    final rows = await DatabaseHelper.instance.getAll();
+    final rows = await HistoryRepository.instance.getAll();
     expect(rows.length, 1);
     expect(rows.first.expression, '80+90');
     expect(rows.first.result, '170');
@@ -1029,13 +1029,13 @@ void main() {
 
   testWidgets('Sale History calendar search pins searched date on top above recent days',
       (WidgetTester tester) async {
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day, 12);
     final yesterday = today.subtract(const Duration(days: 1));
     final olderDate = today.subtract(const Duration(days: 4));
 
-    await DatabaseHelper.instance.insertBatch([
+    await HistoryRepository.instance.insertBatch([
       HistoryModel(expression: '300', result: '300', createdAt: today),
       HistoryModel(expression: '200', result: '200', createdAt: yesterday),
       HistoryModel(expression: '100', result: '100', createdAt: olderDate),
@@ -1100,7 +1100,7 @@ void main() {
 
   testWidgets('Holding DEL continuously deletes characters until released',
       (WidgetTester tester) async {
-    await DatabaseHelper.instance.deleteAll();
+    await HistoryRepository.instance.deleteAll();
     await tester.pumpWidget(const ShopCalculatorApp());
     await tester.pumpAndSettle();
 

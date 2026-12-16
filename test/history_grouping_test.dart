@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shop_calculator/models/history_model.dart';
 import 'package:intl/intl.dart';
+import 'package:shop_calculator/features/history/domain/history_model.dart';
 
 void main() {
   test('Sales group accurately by calendar date with correct totals', () {

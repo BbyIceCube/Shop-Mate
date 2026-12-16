@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:shop_calculator/database/database_helper.dart';
-import 'package:shop_calculator/models/history_model.dart';
-import 'package:shop_calculator/utils/format_number.dart';
+import 'package:shop_calculator/core/utils/format_number.dart';
+import 'package:shop_calculator/features/history/data/history_repository.dart';
+import 'package:shop_calculator/features/history/domain/history_model.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -37,7 +37,7 @@ void main() {
 
   group('SQLite v2 optimized operations', () {
     test('insertBatch, SQL daily summaries, getByDate, deleteByDate, and size inspection', () async {
-      final dbHelper = DatabaseHelper.instance;
+      final dbHelper = HistoryRepository.instance;
       await dbHelper.deleteAll();
 
       final day1 = DateTime(2026, 12, 1, 10, 15);
