@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'app_shell.dart';
 import 'core/config/app_strings.dart';
 import 'core/theme/app_colors.dart';
 import 'features/calculator/presentation/providers/calculator_provider.dart';
 import 'features/calculator/presentation/providers/standard_calculator_provider.dart';
-import 'features/calculator/presentation/screens/calculator_screen.dart';
 import 'features/converter/presentation/providers/unit_converter_provider.dart';
 import 'features/history/presentation/providers/history_provider.dart';
 import 'features/settings/presentation/providers/language_provider.dart';
@@ -84,7 +84,7 @@ class ShopCalculatorApp extends StatelessWidget {
             title: 'Shop Mate',
             debugShowCheckedModeBanner: false,
             theme: _buildTheme(brightness),
-            home: const CalculatorScreen(),
+            home: const AppShell(),
           );
         },
       ),

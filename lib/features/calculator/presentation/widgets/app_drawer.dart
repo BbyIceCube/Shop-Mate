@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
+import '../../../../app_shell.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/route_transitions.dart';
-import '../../../converter/presentation/screens/unit_converter_screen.dart';
 import '../../../settings/presentation/screens/settings_screen.dart';
-import '../screens/standard_calculator_screen.dart';
 
-/// Navigation drawer for Shop Mate modes, Unit Converter, and Settings.
+/// Navigation drawer for switching Shop Mate top-level pages and opening Settings.
 class ShopMateDrawer extends StatelessWidget {
-  const ShopMateDrawer({super.key});
+  final AppPage currentPage;
+  final ValueChanged<AppPage>? onSelectPage;
+
+  const ShopMateDrawer({
+    super.key,
+    this.currentPage = AppPage.shopMateCalculator,
+    this.onSelectPage,
+  });
+
+  void _selectPage(BuildContext context, AppPage page) {
+    Navigator.pop(context);
+    onSelectPage?.call(page);
+  }
 
   void _openRoute(BuildContext context, Widget screen) {
     Navigator.pop(context);
@@ -19,6 +30,31 @@ class ShopMateDrawer extends StatelessWidget {
         reverseTransitionDuration: const Duration(milliseconds: 200),
         beginOffsetX: 0.06,
       ),
+    );
+  }
+
+  Widget _buildPageTile({
+    required BuildContext context,
+    required AppPage page,
+    required IconData icon,
+    required String label,
+  }) {
+    final isSelected = currentPage == page;
+    return ListTile(
+      selected: isSelected,
+      selectedTileColor: AppColors.brand.withAlpha(AppColors.isLightMode ? 18 : 28),
+      leading: Icon(
+        icon,
+        color: isSelected ? AppColors.brand : AppColors.textExpression,
+      ),
+      title: Text(
+        label,
+        style: TextStyle(
+          color: isSelected ? AppColors.brand : AppColors.textResult,
+          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+        ),
+      ),
+      onTap: () => _selectPage(context, page),
     );
   }
 
@@ -68,29 +104,23 @@ class ShopMateDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            ListTile(
-              leading: Icon(Icons.calculate_outlined, color: AppColors.textExpression),
-              title: Text(
-                "ShopMate Calculator",
-                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w500),
-              ),
-              onTap: () => Navigator.pop(context),
+            _buildPageTile(
+              context: context,
+              page: AppPage.shopMateCalculator,
+              icon: Icons.calculate_outlined,
+              label: "ShopMate Calculator",
             ),
-            ListTile(
-              leading: Icon(Icons.calculate, color: AppColors.textExpression),
-              title: Text(
-                "Calculator",
-                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w500),
-              ),
-              onTap: () => _openRoute(context, const StandardCalculatorScreen()),
+            _buildPageTile(
+              context: context,
+              page: AppPage.standardCalculator,
+              icon: Icons.calculate,
+              label: "Calculator",
             ),
-            ListTile(
-              leading: Icon(Icons.swap_horiz, color: AppColors.textExpression),
-              title: Text(
-                "Unit converter",
-                style: TextStyle(color: AppColors.textResult, fontWeight: FontWeight.w500),
-              ),
-              onTap: () => _openRoute(context, const UnitConverterScreen()),
+            _buildPageTile(
+              context: context,
+              page: AppPage.unitConverter,
+              icon: Icons.swap_horiz,
+              label: "Unit converter",
             ),
             const Spacer(),
             Divider(height: 1, color: AppColors.border),

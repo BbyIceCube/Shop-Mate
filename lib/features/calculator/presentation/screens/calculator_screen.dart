@@ -14,7 +14,9 @@ import '../widgets/display_panel.dart';
 
 /// Primary cashier calculator screen designed for rapid continuous bill calculations.
 class CalculatorScreen extends StatefulWidget {
-  const CalculatorScreen({super.key});
+  final Widget? drawer;
+
+  const CalculatorScreen({super.key, this.drawer});
 
   @override
   State<CalculatorScreen> createState() => _CalculatorScreenState();
@@ -153,7 +155,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             ),
           ],
         ),
-        drawer: const ShopMateDrawer(),
+        drawer: widget.drawer ?? const ShopMateDrawer(),
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {

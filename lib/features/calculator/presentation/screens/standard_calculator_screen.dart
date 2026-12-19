@@ -11,7 +11,9 @@ import '../widgets/standard_display_panel.dart';
 /// Standard standalone calculator with memory (M+, M-, M:), Saved Results,
 /// and History — without Paid/Change or any shopkeeper sales terminology.
 class StandardCalculatorScreen extends StatelessWidget {
-  const StandardCalculatorScreen({super.key});
+  final Widget? drawer;
+
+  const StandardCalculatorScreen({super.key, this.drawer});
 
   KeyEventResult _handleKey(
     FocusNode node,
@@ -98,10 +100,18 @@ class StandardCalculatorScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.surface,
         appBar: AppBar(
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back, color: AppColors.textResult),
-            onPressed: () => Navigator.pop(context),
-          ),
+          leading: drawer != null
+              ? Builder(
+                  builder: (ctx) => IconButton(
+                    icon: const Icon(Icons.menu),
+                    tooltip: 'Menu',
+                    onPressed: () => Scaffold.of(ctx).openDrawer(),
+                  ),
+                )
+              : IconButton(
+                  icon: Icon(Icons.arrow_back, color: AppColors.textResult),
+                  onPressed: () => Navigator.pop(context),
+                ),
           title: const Text('Calculator'),
           actions: [
             IconButton(
@@ -117,6 +127,7 @@ class StandardCalculatorScreen extends StatelessWidget {
             ),
           ],
         ),
+        drawer: drawer,
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {

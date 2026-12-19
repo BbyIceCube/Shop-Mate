@@ -463,9 +463,8 @@ void main() {
     await tester.tap(find.text('12+8 = 20'));
     await tester.pumpAndSettle();
     expect(find.text('Calculator'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.arrow_back));
-    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+    expect(find.byIcon(Icons.menu), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.menu));
     await tester.pumpAndSettle();
@@ -473,6 +472,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Unit Converter'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsNothing);
+    expect(find.byIcon(Icons.menu), findsOneWidget);
     expect(find.text('Weight'), findsOneWidget);
     expect(find.text('Currency'), findsOneWidget);
     expect(find.text('Volume'), findsOneWidget);

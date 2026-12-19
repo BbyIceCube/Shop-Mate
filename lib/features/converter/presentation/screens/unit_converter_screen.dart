@@ -13,7 +13,9 @@ import 'custom_units_screen.dart';
 
 /// Home screen for the shopkeeper Unit Converter.
 class UnitConverterScreen extends StatefulWidget {
-  const UnitConverterScreen({super.key});
+  final Widget? drawer;
+
+  const UnitConverterScreen({super.key, this.drawer});
 
   @override
   State<UnitConverterScreen> createState() => _UnitConverterScreenState();
@@ -88,10 +90,18 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
             fontSize: 20,
           ),
         ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: AppColors.textResult),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading: widget.drawer != null
+            ? Builder(
+                builder: (ctx) => IconButton(
+                  icon: const Icon(Icons.menu),
+                  tooltip: 'Menu',
+                  onPressed: () => Scaffold.of(ctx).openDrawer(),
+                ),
+              )
+            : IconButton(
+                icon: Icon(Icons.arrow_back, color: AppColors.textResult),
+                onPressed: () => Navigator.pop(context),
+              ),
         actions: [
           IconButton(
             icon: Icon(Icons.star_outline, color: AppColors.brand),
@@ -115,6 +125,7 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
           ),
         ],
       ),
+      drawer: widget.drawer,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 780),
